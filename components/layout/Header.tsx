@@ -9,6 +9,11 @@ import Hero from "@/components/marketing/Hero";
  * full-bleed hero below it. The mesh is decorative: three token-driven blobs
  * drift on the compositor (see `.mesh > *` in globals.css) and are clipped by
  * the `.hero` frame, so they can never paint over the catalog.
+ *
+ * The hero pulls up under the announcement + nav (negative margin) with equal
+ * top padding, so its background starts at viewport top (y=0) while the copy
+ * stays clear of the overlay. Bars stay on top via their z-index (nav z-50,
+ * announcement z-40, hero z-0).
  */
 const MESH_BLOBS: ReadonlyArray<CSSProperties> = [
   {
@@ -27,7 +32,7 @@ const MESH_BLOBS: ReadonlyArray<CSSProperties> = [
 
 export default function Header() {
   return (
-    <header className="hero relative bg-background text-foreground">
+    <header className="hero relative z-0 -mt-[calc(var(--announcement-h)+var(--nav-h))] bg-background pt-[calc(var(--announcement-h)+var(--nav-h))] text-foreground">
       <MeshGradientBackground />
 
       <div

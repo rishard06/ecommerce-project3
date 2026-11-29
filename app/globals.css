@@ -23,6 +23,13 @@
   --background: #0c1311;
   --foreground: #f1f7f3;
 
+  /* ---- Top stack (announcement + nav) ----------------------------------- */
+  /* --announcement-h must match AnnouncementBar h-9 (2.25rem). --nav-h must
+     match the NavBar pill height (h-10 content + py-2 / md:py-2.5). Header
+     pulls up by their sum so its background starts at viewport top. */
+  --announcement-h: 2.25rem;
+  --nav-h: 3.5rem;
+
   /* ---- Surfaces -------------------------------------------------------- */
   --panel: #121c18;
   --panel-2: #16221d;
@@ -111,6 +118,13 @@
   --elevation-glass: 0 8px 32px rgba(0, 0, 0, 0.45);
   /* C mockup `.btn:hover`: a lime bloom, never a hard drop shadow. */
   --elevation-glow: 0 0 34px -6px color-mix(in oklab, var(--action) 45%, transparent);
+}
+
+/* md:py-2.5 makes the NavBar pill 4px taller, so the pull-up tracks it. */
+@media (min-width: 768px) {
+  :root {
+    --nav-h: 3.75rem;
+  }
 }
 
 /* Explicit dark palette for a manual `.dark` toggle (and nested dark scopes). */

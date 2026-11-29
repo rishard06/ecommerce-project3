@@ -76,8 +76,9 @@ export default function AnnouncementBar() {
 
   return (
     // Fixed height stays in flow even after dismissal, so nothing below
-    // shifts (no CLS, no conditional page flow).
-    <div className="h-9 w-full print:hidden">
+    // shifts (no CLS, no conditional page flow). Relative + z-40 keeps the
+    // bar above the hero, which pulls up underneath it to reach viewport top.
+    <div className="relative z-40 h-9 w-full print:hidden">
       {dismissed ? null : (
         <aside
           aria-label="Announcement"

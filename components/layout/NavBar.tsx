@@ -46,11 +46,12 @@ export default function NavBar() {
   return (
     <nav
       aria-label="Primary"
-      className={`sticky top-0 z-50 w-full px-3 sm:px-5 print:hidden ${
+      className={`sticky top-0 z-50 h-[var(--nav-h)] w-full px-3 sm:px-5 print:hidden ${
         // Half the announcement height (h-9 = 36px): breathing room once the
         // bar scrolls away and the pill sticks. Padding, not margin — a
         // sticky element's margin does not create a gap once it is stuck.
-        isScrolled ? "pt-[18px]" : ""
+        // Height grows with the padding so the pill never squeezes.
+        isScrolled ? "h-[calc(var(--nav-h)+18px)] pt-[18px]" : ""
       }`}
     >
       {/* Floating bar: transparent over the hero, glass once content slides under. Flush under the announcement bar. */}
