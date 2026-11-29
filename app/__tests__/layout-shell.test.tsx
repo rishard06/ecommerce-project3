@@ -238,6 +238,15 @@ describe("hero sizing and overflow", () => {
     expect(hero).toMatch(/place-items:\s*safe\s+center/);
   });
 
+  it("paints the C mockup hero wash from the hero-glow token", () => {
+    const hero = block(CSS, ".hero");
+    expect(hero).toMatch(/background-image:\s*radial-gradient\(/);
+    expect(hero).toContain("var(--hero-glow)");
+    expect(hero).toContain("var(--background)");
+    // Token must resolve in dark and in the light fallback.
+    expect(CSS.match(/--hero-glow:/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+  });
+
   it("reserves media space with aspect-ratio and clip", () => {
     const slot = block(CSS, ".media-slot");
     expect(slot).toMatch(/aspect-ratio:\s*4\s*\/\s*3/);
