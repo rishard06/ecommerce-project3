@@ -1,5 +1,6 @@
 import Header from "@/components/layout/Header";
 import Ticker from "@/components/marketing/Ticker";
+import LandingCarousel from "@/features/products/components/LandingCarousel";
 import FeatureProducts from "@/features/products/components/FeatureProducts";
 import CraftBand from "@/components/marketing/CraftBand";
 
@@ -39,6 +40,7 @@ export default async function Home() {
 
       <main id="content" tabIndex={-1} className="scroll-mt-24">
         <Ticker items={TICKER_ITEMS} />
+        <LandingCarousel />
         {catalog}
         <CraftBand />
       </main>
