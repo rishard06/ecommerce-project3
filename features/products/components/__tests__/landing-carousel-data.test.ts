@@ -25,16 +25,16 @@ function summary(
   };
 }
 
-function eightProducts(): StorefrontProductSummary[] {
-  return Array.from({ length: 8 }, (_, index) => summary(index + 1));
+function sixProducts(): StorefrontProductSummary[] {
+  return Array.from({ length: 6 }, (_, index) => summary(index + 1));
 }
 
 describe("toLandingCarouselSlides", () => {
-  it("maps eight featured products in query order", () => {
-    const slides = toLandingCarouselSlides(eightProducts());
+  it("maps six featured products in query order", () => {
+    const slides = toLandingCarouselSlides(sixProducts());
 
-    expect(LANDING_CAROUSEL_LIMIT).toBe(8);
-    expect(slides).toHaveLength(8);
+    expect(LANDING_CAROUSEL_LIMIT).toBe(6);
+    expect(slides).toHaveLength(6);
     expect(slides.map((slide) => slide.slug)).toEqual([
       "product-1",
       "product-2",
@@ -42,8 +42,6 @@ describe("toLandingCarouselSlides", () => {
       "product-4",
       "product-5",
       "product-6",
-      "product-7",
-      "product-8",
     ]);
   });
 
@@ -56,6 +54,20 @@ describe("toLandingCarouselSlides", () => {
     expect(slide.price).toBe("$68.00");
     expect(slide.categoryName).toBe("Home");
     expect(slide.alt).toContain("Product 1");
+  });
+
+  it("carries the raw numeric rating through to the slide", () => {
+    const [slide] = toLandingCarouselSlides([summary(1, { rating: 4.8 })]);
+
+    expect(slide.rating).toBe(4.8);
+  });
+
+  it("keeps an unrated product's zero rating for the UI to interpret", () => {
+    // The schema default is 0, and the carousel sorts rating desc, so short
+    // catalogs do surface unrated rows. The mapping must not invent a rating.
+    const [slide] = toLandingCarouselSlides([summary(1, { rating: 0 })]);
+
+    expect(slide.rating).toBe(0);
   });
 
   it("falls back to the placeholder when the image url is empty or blank", () => {
@@ -71,7 +83,7 @@ describe("toLandingCarouselSlides", () => {
   it("never returns more slides than the carousel limit", () => {
     const products = Array.from({ length: 11 }, (_, index) => summary(index + 1));
 
-    expect(toLandingCarouselSlides(products)).toHaveLength(LANDING_CAROUSEL_LIMIT);
+    expect(toLandingCarouselSlides(products)).toHaveLength(6);
   });
 
   it("returns an empty list when the catalog has no featured products", () => {

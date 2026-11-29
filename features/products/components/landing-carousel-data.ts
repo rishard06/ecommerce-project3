@@ -9,7 +9,7 @@ import type { StorefrontProductSummary } from "@/features/catalog/server/catalog
 import { formatCents } from "@/lib/money";
 
 /** Slides requested for the landing carousel. */
-export const LANDING_CAROUSEL_LIMIT = 8;
+export const LANDING_CAROUSEL_LIMIT = 6;
 
 /** One carousel slide; `image: null` means "render the placeholder". */
 export interface LandingCarouselSlide {
@@ -18,6 +18,8 @@ export interface LandingCarouselSlide {
   description: string;
   categoryName: string;
   price: string;
+  /** Raw numeric rating from the catalog summary; formatting happens in the UI. */
+  rating: number;
   image: string | null;
   alt: string;
 }
@@ -31,6 +33,7 @@ function toSlide(product: StorefrontProductSummary): LandingCarouselSlide {
     description: product.description,
     categoryName: product.categoryName,
     price: formatCents(product.priceCents),
+    rating: product.rating,
     image: image === "" ? null : image,
     alt: `${product.title} — ${product.categoryName}`,
   };

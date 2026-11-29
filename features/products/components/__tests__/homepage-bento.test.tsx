@@ -88,6 +88,42 @@ vi.mock("@/features/cart/components/CartBadge", () => ({
   CartBadge: () => null,
 }));
 
+/**
+ * The carousel mounts Embla, which observes slides with ResizeObserver,
+ * evaluates media queries through `window.matchMedia`, and watches slides
+ * with IntersectionObserver — none of which jsdom implements. Same no-op
+ * shims as LandingCarouselSlides.test.tsx: these assert rendered semantics,
+ * not layout.
+ */
+class ResizeObserverStub implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+vi.stubGlobal("ResizeObserver", ResizeObserverStub);
+vi.stubGlobal("matchMedia", (query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener: () => {},
+  removeListener: () => {},
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  dispatchEvent: () => false,
+}));
+vi.stubGlobal(
+  "IntersectionObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  },
+);
+
 import ShopLayout from "@/app/(shop)/layout";
 import Home from "@/app/(shop)/page";
 
