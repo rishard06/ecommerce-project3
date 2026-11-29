@@ -25,16 +25,16 @@ function summary(
   };
 }
 
-function eightProducts(): StorefrontProductSummary[] {
-  return Array.from({ length: 8 }, (_, index) => summary(index + 1));
+function sixProducts(): StorefrontProductSummary[] {
+  return Array.from({ length: 6 }, (_, index) => summary(index + 1));
 }
 
 describe("toLandingCarouselSlides", () => {
-  it("maps eight featured products in query order", () => {
-    const slides = toLandingCarouselSlides(eightProducts());
+  it("maps six featured products in query order", () => {
+    const slides = toLandingCarouselSlides(sixProducts());
 
-    expect(LANDING_CAROUSEL_LIMIT).toBe(8);
-    expect(slides).toHaveLength(8);
+    expect(LANDING_CAROUSEL_LIMIT).toBe(6);
+    expect(slides).toHaveLength(6);
     expect(slides.map((slide) => slide.slug)).toEqual([
       "product-1",
       "product-2",
@@ -42,8 +42,6 @@ describe("toLandingCarouselSlides", () => {
       "product-4",
       "product-5",
       "product-6",
-      "product-7",
-      "product-8",
     ]);
   });
 
@@ -71,7 +69,7 @@ describe("toLandingCarouselSlides", () => {
   it("never returns more slides than the carousel limit", () => {
     const products = Array.from({ length: 11 }, (_, index) => summary(index + 1));
 
-    expect(toLandingCarouselSlides(products)).toHaveLength(LANDING_CAROUSEL_LIMIT);
+    expect(toLandingCarouselSlides(products)).toHaveLength(6);
   });
 
   it("returns an empty list when the catalog has no featured products", () => {

@@ -9,7 +9,7 @@ import type { StorefrontProductSummary } from "@/features/catalog/server/catalog
 import { formatCents } from "@/lib/money";
 
 /** Slides requested for the landing carousel. */
-export const LANDING_CAROUSEL_LIMIT = 8;
+export const LANDING_CAROUSEL_LIMIT = 6;
 
 /** One carousel slide; `image: null` means "render the placeholder". */
 export interface LandingCarouselSlide {
