@@ -40,7 +40,9 @@ vi.stubGlobal(
   class {
     observe() {}
     unobserve() {}
-    disconnect() {}
+    disconnect() {
+      return [];
+    }
     takeRecords() {
       return [];
     }
@@ -74,6 +76,57 @@ function renderSlides(products: StorefrontProductSummary[]) {
   );
 }
 
+/** The manual carousel root; owns Home/End handling. */
+function carouselRoot(container: HTMLElement) {
+  const root = container.querySelector<HTMLElement>('[data-slot="carousel"]');
+  if (!root) throw new Error("carousel root not rendered");
+  return root;
+}
+
+function step(number: number) {
+  return screen.getByRole("button", {
+    name: new RegExp(`^Show slide ${number}:`),
+  });
+}
+
+function slideElements(container: HTMLElement) {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      '[data-slot="carousel-item"][aria-roledescription="slide"]',
+    ),
+  );
+}
+
+/** jsdom has no `inert` property, so read the rendered attribute instead. */
+function isInert(element: HTMLElement) {
+  return element.hasAttribute("inert");
+}
+
+/** Tailwind spacing token → px, so touch targets are asserted, not eyeballed. */
+function touchTarget(element: HTMLElement) {
+  let height = 0;
+  let width = 0;
+
+  for (const token of element.className.split(/\s+/)) {
+    const match = /^(size|h|w|min-h|min-w)-(\d+)$/.exec(token);
+    if (!match) continue;
+
+    const px = Number(match[2]) * 4;
+    const kind = match[1];
+
+    if (kind === "size") {
+      height = Math.max(height, px);
+      width = Math.max(width, px);
+    } else if (kind === "h" || kind === "min-h") {
+      height = Math.max(height, px);
+    } else {
+      width = Math.max(width, px);
+    }
+  }
+
+  return { height, width };
+}
+
 describe("LandingCarouselSlides", () => {
   it("links every slide to its product detail page", () => {
     renderSlides([summary(1), summary(2)]);
@@ -86,30 +139,90 @@ describe("LandingCarouselSlides", () => {
     ).toBe("/products/product-2");
   });
 
-  it("renders an accessible dot per slide and marks the active one", () => {
-    renderSlides([summary(1), summary(2)]);
+  it("marks only the active step with aria-current", () => {
+    renderSlides([summary(1), summary(2), summary(3)]);
 
-    const first = screen.getByRole("button", {
-      name: "Show slide 1: Product 1",
-    });
-    const second = screen.getByRole("button", {
-      name: "Show slide 2: Product 2",
-    });
-
-    expect(first.getAttribute("aria-current")).toBe("true");
-    expect(second.getAttribute("aria-current")).toBeNull();
+    expect(step(1).getAttribute("aria-current")).toBe("true");
+    expect(step(2).getAttribute("aria-current")).toBeNull();
+    expect(step(3).getAttribute("aria-current")).toBeNull();
   });
 
-  it("lets the user pause and resume the slideshow", () => {
+  it("is manual: no autoplay play/pause control", () => {
     renderSlides([summary(1), summary(2)]);
 
-    const pause = screen.getByRole("button", { name: "Pause slideshow" });
-    expect(pause.getAttribute("aria-pressed")).toBe("false");
+    expect(
+      screen.queryByRole("button", { name: /pause|play/i }),
+    ).toBeNull();
+  });
 
-    fireEvent.click(pause);
+  it("moves the selection with Home and End", () => {
+    const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+    const root = carouselRoot(container);
 
-    const play = screen.getByRole("button", { name: "Play slideshow" });
-    expect(play.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(root, { key: "End" });
+
+    expect(step(3).getAttribute("aria-current")).toBe("true");
+    expect(step(1).getAttribute("aria-current")).toBeNull();
+
+    fireEvent.keyDown(root, { key: "Home" });
+
+    expect(step(1).getAttribute("aria-current")).toBe("true");
+    expect(step(3).getAttribute("aria-current")).toBeNull();
+  });
+
+  it("updates the visible counter with the active slide", () => {
+    const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+    const counter = container.querySelector('[data-slot="carousel-counter"]');
+
+    expect(counter?.textContent?.replace(/\s+/g, " ").trim()).toBe("01 / 03");
+
+    fireEvent.keyDown(carouselRoot(container), { key: "End" });
+
+    expect(counter?.textContent?.replace(/\s+/g, " ").trim()).toBe("03 / 03");
+  });
+
+  it("inerts every slide except the active one", () => {
+    const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+
+    expect(slideElements(container).map(isInert)).toEqual([false, true, true]);
+
+    fireEvent.keyDown(carouselRoot(container), { key: "End" });
+
+    expect(slideElements(container).map(isInert)).toEqual([true, true, false]);
+  });
+
+  it("announces the active slide in a polite status region", () => {
+    const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+    const status = screen.getByRole("status");
+
+    expect(status.getAttribute("aria-live")).toBe("polite");
+    expect(status.textContent).toContain("Slide 1 of 3");
+    expect(status.textContent).toContain("Product 1");
+
+    fireEvent.keyDown(carouselRoot(container), { key: "End" });
+
+    expect(status.textContent).toContain("Slide 3 of 3");
+    expect(status.textContent).toContain("Product 3");
+  });
+
+  it("gives every control at least a 44px touch target", () => {
+    const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+    const controls = Array.from(container.querySelectorAll("button"));
+
+    expect(controls.length).toBeGreaterThan(0);
+
+    for (const control of controls) {
+      const { height, width } = touchTarget(control);
+
+      expect(
+        height,
+        `${control.getAttribute("aria-label")} height ${height}px`,
+      ).toBeGreaterThanOrEqual(44);
+      expect(
+        width,
+        `${control.getAttribute("aria-label")} width ${width}px`,
+      ).toBeGreaterThanOrEqual(44);
+    }
   });
 
   it("renders the placeholder instead of an image when the url is empty", () => {
