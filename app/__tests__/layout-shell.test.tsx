@@ -39,6 +39,10 @@ const NAVBAR_SRC = readFileSync(
   path.join(ROOT, "components", "layout", "NavBar.tsx"),
   "utf8",
 );
+const SHOP_LAYOUT_SRC = readFileSync(
+  path.join(ROOT, "app", "(shop)", "layout.tsx"),
+  "utf8",
+);
 
 vi.mock("@/components/marketing/Hero", () => ({
   default: () => <div data-testid="hero-copy" />,
@@ -125,6 +129,9 @@ describe("shell container", () => {
     const header = container.querySelector("header");
     expect(header).not.toBeNull();
     expect(header?.className).toContain("hero");
+    // No viewport-fixed mesh child: inside the hero's z-0 context it would
+    // paint above <main> and wash the catalog through the footer.
+    expect(HEADER_SRC).not.toContain("MeshGradientBackground");
 
     const shell = header?.querySelector(":scope > .shell");
     expect(shell).not.toBeNull();
@@ -235,6 +242,16 @@ describe("hero sizing and overflow", () => {
     expect(hero).toMatch(/place-items:\s*safe\s+center/);
   });
 
+  it("paints the C mockup hero wash from the hero-glow token", () => {
+    const hero = block(CSS, ".hero");
+    expect(hero).toMatch(/background-color:\s*var\(--background\)/);
+    expect(hero).toMatch(/background-image:\s*radial-gradient\(/);
+    expect(hero).toContain("var(--hero-glow)");
+    expect(hero).toContain("var(--background)");
+    // Token must resolve in dark and in the light fallback.
+    expect(CSS.match(/--hero-glow:/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+  });
+
   it("reserves media space with aspect-ratio and clip", () => {
     const slot = block(CSS, ".media-slot");
     expect(slot).toMatch(/aspect-ratio:\s*4\s*\/\s*3/);
@@ -258,6 +275,13 @@ describe("hero sizing and overflow", () => {
 });
 
 describe("mesh backdrop", () => {
+  it("mounts the viewport mesh at the bottom of the shop stack", () => {
+    // The mesh must not live inside the hero's z-0 stacking context: a fixed
+    // -z-10 child there paints above <main> and washes the catalog.
+    expect(SHOP_LAYOUT_SRC).toContain("MeshGradientBackground");
+    expect(HEADER_SRC).not.toContain("MeshGradientBackground");
+  });
+
   it("reads Direction C green/lime theme tokens instead of raw hex", () => {
     for (const token of ["--mesh-deep", "--mesh-mid", "--mesh-lime"]) {
       expect(CSS, `${token} missing from globals.css`).toContain(token);
