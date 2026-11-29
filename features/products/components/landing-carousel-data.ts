@@ -18,6 +18,8 @@ export interface LandingCarouselSlide {
   description: string;
   categoryName: string;
   price: string;
+  /** Raw numeric rating from the catalog summary; formatting happens in the UI. */
+  rating: number;
   image: string | null;
   alt: string;
 }
@@ -31,6 +33,7 @@ function toSlide(product: StorefrontProductSummary): LandingCarouselSlide {
     description: product.description,
     categoryName: product.categoryName,
     price: formatCents(product.priceCents),
+    rating: product.rating,
     image: image === "" ? null : image,
     alt: `${product.title} — ${product.categoryName}`,
   };

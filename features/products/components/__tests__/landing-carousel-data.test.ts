@@ -56,6 +56,12 @@ describe("toLandingCarouselSlides", () => {
     expect(slide.alt).toContain("Product 1");
   });
 
+  it("carries the raw numeric rating through to the slide", () => {
+    const [slide] = toLandingCarouselSlides([summary(1, { rating: 4.8 })]);
+
+    expect(slide.rating).toBe(4.8);
+  });
+
   it("falls back to the placeholder when the image url is empty or blank", () => {
     const slides = toLandingCarouselSlides([
       summary(1, { image: "" }),
