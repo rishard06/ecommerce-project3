@@ -7,6 +7,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { CartBadge } from "@/features/cart/components/CartBadge";
+import { CartHoverCard } from "@/features/cart/components/CartHoverCard";
 
 /**
  * Direction C component-state contract (Task 5).
@@ -26,6 +29,8 @@ const BUTTON = read("components", "ui", "button.tsx");
 const CARD = read("components", "ui", "card.tsx");
 const BADGE = read("components", "ui", "badge.tsx");
 const SKELETON = read("components", "ui", "skeleton.tsx");
+const INPUT = read("components", "ui", "input.tsx");
+const USER_ACTION = read("components", "layout", "UserAction.tsx");
 
 const TILE_SOURCES = [
   read("features", "products", "components", "FeatureProducts.tsx"),
@@ -224,5 +229,64 @@ describe("nested scrolling and reduced motion", () => {
     expect(CSS).not.toMatch(/\.animate-spin\s*\{/);
     // The skeleton stays a visible surface when its pulse is frozen.
     expect(SKELETON).toContain("bg-muted");
+  });
+});
+
+describe("single-border fields", () => {
+  it("signals input focus with the 1px border only", () => {
+    render(<Input aria-label="Email" />);
+    const input = screen.getByRole("textbox", { name: "Email" });
+
+    expect(input.className).toContain("focus-visible:border-ring");
+    expect(input.className).not.toContain("focus-visible:ring-[3px]");
+    expect(input.className).not.toContain("focus-visible:ring-ring/50");
+  });
+
+  it("keeps the ring for the error state only", () => {
+    expect(INPUT).toContain("aria-invalid:ring-[3px]");
+    expect(INPUT).toContain("aria-invalid:border-destructive");
+  });
+
+  it("removes the field outline from the global focus selector", () => {
+    expect(CSS).toMatch(
+      /:where\(a, button, \[tabindex\]\):focus-visible/,
+    );
+    expect(CSS).toMatch(
+      /:where\(input, select, textarea\):focus-visible\s*\{[^}]*border-color:\s*var\(--ring\)/,
+    );
+  });
+});
+
+describe("minimal cart and profile controls", () => {
+  it("draws one visible border on the cart hover popover", () => {
+    render(
+      <CartHoverCard>
+        <span>Item</span>
+      </CartHoverCard>,
+    );
+    const outer = screen.getByRole("dialog");
+    const inner = outer.firstElementChild as HTMLElement;
+
+    expect(outer.className.split(" ")).toContain("border-line");
+    expect(outer.className.split(" ")).not.toContain("border-line-strong");
+    expect(inner.className.split(" ")).not.toContain("border");
+    expect(inner.className).toContain("bg-panel-2/85");
+  });
+
+  it("uses a 1px panel ring on the cart badge", () => {
+    const { container } = render(<CartBadge count={2} />);
+    const badge = container.firstElementChild as HTMLElement;
+
+    expect(badge.className.split(" ")).toContain("border");
+    expect(badge.className.split(" ")).toContain("border-panel");
+    expect(badge.className.split(" ")).not.toContain("border-2");
+  });
+
+  it("lets a profile image fill its control button", () => {
+    expect(USER_ACTION).toMatch(/className="size-full object-cover"/);
+    expect(USER_ACTION).toContain("overflow-hidden p-0");
+    expect(USER_ACTION).not.toContain(
+      'className="size-6 rounded-full object-cover"',
+    );
   });
 });

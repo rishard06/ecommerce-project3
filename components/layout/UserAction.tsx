@@ -15,6 +15,7 @@ import {
 import { authClient, signOut, useSession } from "../../lib/auth-client";
 import { useCartStore } from "@/lib/store/cart-store";
 import { useFavoritesStore } from "@/lib/store/favorites-store";
+import { cn } from "@/lib/utils";
 
 export default function UserAction() {
   const { data: session } = useSession();
@@ -28,14 +29,17 @@ export default function UserAction() {
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full border border-line bg-surface-light text-gray-secondary hover:bg-panel-2"
+          className={cn(
+            "rounded-full border border-line text-gray-secondary hover:bg-panel-2",
+            session?.user?.image ? "overflow-hidden p-0" : "bg-surface-light",
+          )}
           aria-label={session?.user ? "Account menu" : "Sign in"}
         >
           {session?.user?.image ? (
             <img
               src={session.user.image}
               alt=""
-              className="size-6 rounded-full object-cover"
+              className="size-full object-cover"
             />
           ) : (
             <UserIcon className="size-5" aria-hidden="true" />

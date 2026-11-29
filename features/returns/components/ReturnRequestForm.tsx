@@ -50,7 +50,7 @@ export function ReturnRequestForm({
         rows={3}
         maxLength={1000}
         placeholder="Tell us why you want to return this order"
-        className="w-full rounded-xl border border-gray-primary/15 bg-panel/85 px-3 py-2 text-sm text-gray-primary placeholder:text-gray-quaternary"
+        className="w-full rounded-xl border border-gray-primary/15 bg-panel/85 px-3 py-2 text-sm text-gray-primary placeholder:text-gray-quaternary focus-visible:border-ring"
       />
       <button
         type="submit"
