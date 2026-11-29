@@ -2,6 +2,18 @@
 
 Tier is chosen by the router in `AGENTS.md` (route by risk, not size). Run only the chosen tier's checklist. Shared guards (`main` protected, Conventional Commits, never `git add .`) apply to all tiers — see `AGENTS.md`.
 
+## Merge gate — every tier, before any merge
+
+CI tests the **merge result** (PR branch + current `main`), not the branch alone. A green branch can be red against a newer `main`. Run this gate in order; do not merge until every step passes.
+
+1. **One line of work, one branch, one PR.** Two parallel design branches are allowed only if both are pushed with a PR. Unpushed worktrees are invisible to review and will look "lost" later. Done when every branch is either PR'd or deleted.
+2. **Sync before merge.** Merge `origin/main` into the PR branch (or press GitHub's update button). Done when the branch contains current `main`.
+3. **CI green on the latest commit, after the sync.** `gh pr checks <n>` must show `pass` for every check on the head commit. Never merge on an earlier run, a partial run, or a red run. Done when the newest run is green.
+4. **Visual gate for UI changes.** Open the PR branch (`npm run dev`) and check the touched screens in dark **and** light. CI cannot see layout, stacking, or overlapping layers. Done when the screens match the intended design.
+5. **Merge, then clean.** Merge the PR, switch to `main`, `git pull --ff-only`, delete the branch locally and on origin, remove the worktree. Done when `git status` shows `main` in sync and no merged branch remains.
+6. **Merge order.** Land small fixes first; after each merge, re-sync every later open PR with `main` and re-run step 3. Done when no open PR is behind `main`.
+7. **Abandoned work is explicit.** If a branch is not going to merge, say so and delete it (or park it with a note naming the file/PR that keeps it). Done when no unpushed branch is left implying unmerged work.
+
 ## Heavy — multi-ticket, cross-cutting, or risky paths
 
 Use for payments/checkout/auth/migrations, unknown scope, or 3+ files across features.
