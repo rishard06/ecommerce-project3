@@ -17,15 +17,34 @@ import {
 } from "@/components/ui/carousel";
 import type { LandingCarouselSlide } from "./landing-carousel-data";
 
-/** Two-digit slide index for the visible counter. */
+/** Two-digit shelf number ("01"), shared by the ghost, stamp, badge, and rail. */
 function pad(value: number) {
   return String(value).padStart(2, "0");
+}
+
+/**
+ * Splits a real product title so only its last word takes the mockup's serif
+ * italic accent. The heading still reads as one sentence for screen readers.
+ */
+function splitLastWord(title: string) {
+  const words = title.trim().split(/\s+/);
+  const accent = words.pop() ?? "";
+  return { lead: words.join(" "), accent };
+}
+
+/** Real catalog rating, formatted like the mockup's spec value: "4.8 / 5". */
+function formatRating(rating: number) {
+  return `${rating.toFixed(1)} / 5`;
 }
 
 /**
  * Manual carousel: the shopper moves between slides with the arrows, the
  * segmented rail, or Home/End. Nothing advances on its own, so a slide stays
  * put until it is asked to move.
+ *
+ * Every slide is a real catalog product (`slides` is the mapped catalog row):
+ * the copy, specs, and specimen stamps carry only real facts — no invented
+ * material or finish — and the cream plate comes from the `--specimen` token.
  */
 export default function LandingCarouselSlides({
   slides,
@@ -62,6 +81,7 @@ export default function LandingCarouselSlides({
     [api, total],
   );
 
+  /* ArrowLeft/Right stay with the Carousel primitives (keydown capture). */
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Home") {
       event.preventDefault();
@@ -74,7 +94,7 @@ export default function LandingCarouselSlides({
 
   return (
     <Carousel
-      aria-labelledby="landing-carousel-heading"
+      aria-label="The keep list objects"
       className="w-full"
       opts={{
         loop: true,
@@ -84,93 +104,189 @@ export default function LandingCarouselSlides({
       setApi={setApi}
       onKeyDown={handleKeyDown}
     >
-      <CarouselContent>
-        {slides.map((slide, index) => {
-          const isActive = index === current;
+      {/* Stage: one card on the panel surface, every slide inside it. */}
+      <div className="relative overflow-hidden rounded-[clamp(18px,5vw,1.75rem)] border border-line bg-panel shadow-panel">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 z-20 h-0.5 w-[min(34%,360px)] bg-[linear-gradient(90deg,var(--action),transparent)] opacity-85"
+        />
 
-          return (
-            <CarouselItem
-              key={slide.slug}
-              aria-label={`${index + 1} of ${total}`}
-              inert={!isActive || undefined}
-            >
-              <Link
-                href={`/products/${slide.slug}`}
-                aria-label={`View ${slide.title}`}
-                className="group glass-component flex h-full flex-col overflow-hidden rounded-[1.75rem] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-[360px] md:flex-row"
+        <CarouselContent className="ml-0">
+          {slides.map((slide, index) => {
+            const isActive = index === current;
+            const { lead, accent } = splitLastWord(slide.title);
+
+            return (
+              <CarouselItem
+                key={slide.slug}
+                aria-label={`${index + 1} of ${total}`}
+                aria-hidden={!isActive || undefined}
+                inert={!isActive || undefined}
+                className="pl-0"
               >
-                <div className="relative h-60 w-full shrink-0 overflow-hidden border-line bg-surface-light md:h-full md:w-1/2 md:border-r">
-                  {slide.image ? (
-                    <Image
-                      src={slide.image}
-                      alt={slide.alt}
-                      fill
-                      sizes="(min-width: 768px) 50vw, 100vw"
-                      priority={index === 0}
-                      className={cn(
-                        "object-contain p-8",
-                        !prefersReducedMotion &&
-                          "transition-transform duration-500 ease-out-quart group-hover:scale-[1.03]",
-                      )}
-                    />
-                  ) : (
-                    <div className="flex size-full items-center justify-center">
-                      <ImageOff
-                        className="size-10 text-gray-quaternary"
-                        aria-hidden="true"
+                <Link
+                  href={`/products/${slide.slug}`}
+                  aria-label={`View ${slide.title}`}
+                  className="group/slide grid min-w-0 grid-cols-1 items-start gap-0 rounded-[inherit] p-2.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:min-h-[clamp(540px,62vh,660px)] md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:items-stretch md:gap-[clamp(18px,3vw,44px)] md:p-[clamp(18px,3.2vw,42px)]"
+                >
+                  {/* Specimen plate: cream paper, real product image on top. */}
+                  <figure
+                    data-slot="specimen"
+                    className="relative order-1 m-0 aspect-[4/3] min-w-0 overflow-hidden rounded-[calc(var(--radius)-10px)] bg-specimen shadow-soft max-[520px]:aspect-square md:order-2 md:aspect-auto md:h-full md:rounded-[calc(var(--radius)-8px)]"
+                  >
+                    {slide.image ? (
+                      <Image
+                        src={slide.image}
+                        alt={slide.alt}
+                        fill
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                        priority={index === 0}
+                        className={cn(
+                          "object-contain p-6 sm:p-8",
+                          !prefersReducedMotion &&
+                            "motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out-quart motion-safe:group-hover/slide:scale-[1.025]",
+                        )}
                       />
-                      <span className="sr-only">No product image available</span>
-                    </div>
-                  )}
-                </div>
+                    ) : (
+                      <div className="flex size-full flex-col items-center justify-center gap-2 text-action-foreground/45">
+                        <ImageOff className="size-10" aria-hidden="true" />
+                        <span className="sr-only">No product image available</span>
+                      </div>
+                    )}
 
-                <div className="flex flex-1 flex-col justify-center gap-3 p-6 sm:p-8">
-                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
-                    {slide.categoryName}
-                  </span>
-                  <h3 className="font-display text-[clamp(1.5rem,2.4vw,2.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-gray-primary">
-                    {slide.title}
-                  </h3>
-                  <p className="line-clamp-2 text-sm leading-relaxed text-gray-secondary">
-                    {slide.description}
-                  </p>
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-4">
-                    <span className="text-lg font-semibold tabular-nums tracking-tight text-gray-secondary">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2 rounded-[6px] border border-action-foreground/15 md:inset-3"
+                    />
+
+                    <span
+                      data-slot="media-stamp"
+                      aria-hidden="true"
+                      className="absolute top-3.5 left-3.5 inline-flex min-h-7 items-center rounded-full bg-action-foreground/90 px-2.5 py-1.5 font-mono text-[7.5px] font-semibold tracking-[0.14em] text-specimen uppercase shadow-soft sm:top-4 sm:left-4 sm:text-[8.5px]"
+                    >
+                      Shelf {pad(index + 1)} / {slide.categoryName}
+                    </span>
+
+                    <span
+                      data-slot="media-badge"
+                      aria-hidden="true"
+                      className="absolute top-3.5 right-3.5 grid size-13 rotate-[7deg] place-items-center rounded-full bg-action text-action-foreground shadow-soft sm:top-4 sm:right-4"
+                    >
+                      <small className="block text-center font-mono text-[6px] leading-none font-semibold tracking-[0.16em] uppercase">
+                        No.{" "}
+                      </small>
+                      <b className="mt-0.5 block text-center font-display text-base leading-none font-black tracking-[-0.08em]">
+                        {pad(index + 1)}
+                      </b>
+                    </span>
+
+                    <span
+                      data-slot="media-caption"
+                      aria-hidden="true"
+                      className="absolute bottom-3.5 left-3.5 inline-flex min-h-7 items-center gap-1.5 rounded-[7px] border border-action-foreground/10 bg-specimen/85 px-2.5 py-1.5 font-mono text-[7px] font-semibold tracking-[0.13em] text-action-foreground uppercase backdrop-blur-sm sm:bottom-4 sm:left-4 sm:text-[8px]"
+                    >
+                      <span className="size-1.5 rounded-full bg-action-foreground/55" />
                       {slide.price}
                     </span>
-                    <span className="flex items-center gap-1.5 text-sm font-semibold text-accent-text">
-                      View product
-                      <ArrowRight
-                        className={cn(
-                          "size-4",
-                          !prefersReducedMotion &&
-                            "transition-transform duration-200 ease-out-quart group-hover:translate-x-0.5",
-                        )}
-                        aria-hidden="true"
-                      />
+                  </figure>
+
+                  {/* Copy: ghost number, real title, real specs, buy affordance. */}
+                  <div className="relative order-2 flex min-w-0 flex-col justify-center py-[22px] md:order-1 md:py-[clamp(8px,1.3vw,20px)]">
+                    <span
+                      data-slot="slide-ghost"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-10 -right-[0.02em] z-0 font-display text-[clamp(9rem,28vw,15rem)] leading-[0.7] font-black tracking-[-0.08em] text-accent-text/15 select-none md:top-auto md:-bottom-[0.16em] md:-left-[0.045em] md:right-auto md:text-[clamp(10rem,21vw,22rem)]"
+                    >
+                      {pad(index + 1)}
                     </span>
+
+                    <div className="relative z-[1] mb-4.5 flex items-center justify-between gap-4 md:mb-[clamp(24px,4.4vh,52px)]">
+                      <span className="inline-flex items-center gap-2.25 font-mono text-[10px] font-bold tracking-[0.18em] text-accent-text uppercase whitespace-nowrap">
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 shrink-0 rounded-full bg-current ring-4 ring-accent-text/10"
+                        />
+                        {slide.categoryName}
+                      </span>
+                      <span
+                        data-slot="slide-index"
+                        aria-hidden="true"
+                        className="font-mono text-[9.5px] tracking-[0.1em] whitespace-nowrap text-foreground/45"
+                      >
+                        No. {pad(index + 1)} / {pad(total)}
+                      </span>
+                    </div>
+
+                    <h3 className="relative z-[1] m-0 mb-[15px] text-balance font-display text-[clamp(2.35rem,7.7vw,3.1rem)] leading-[0.89] font-black tracking-[-0.06em] text-foreground md:mb-[clamp(16px,2.4vh,24px)] md:text-[clamp(2.45rem,5.1vw,4.7rem)]">
+                      {lead ? `${lead} ` : null}
+                      <em className="inline-block pr-[0.05em] pb-[0.04em] font-display leading-[0.96] font-normal italic tracking-[-0.035em] text-accent-text">
+                        {accent}
+                      </em>
+                    </h3>
+
+                    <p className="relative z-[1] m-0 max-w-[48ch] text-sm leading-[1.68] text-foreground/70 md:max-w-[37ch] md:text-[clamp(13.5px,1.08vw,15px)]">
+                      {slide.description}
+                    </p>
+
+                    <dl className="relative z-[1] mt-6 grid grid-cols-3 gap-2 border-t border-line pt-4 md:mt-[clamp(24px,4.4vh,46px)] md:gap-3 md:pt-[clamp(16px,2.4vh,22px)]">
+                      {[
+                        { label: "Category", value: slide.categoryName },
+                        { label: "Price", value: slide.price },
+                        { label: "Rating", value: formatRating(slide.rating) },
+                      ].map((spec) => (
+                        <div key={spec.label} className="min-w-0">
+                          <dt className="mb-1 font-mono text-[8px] leading-[1.35] font-medium tracking-[0.16em] text-foreground/45 uppercase md:mb-[5px] md:text-[8.5px]">
+                            {spec.label}
+                          </dt>
+                          <dd className="m-0 text-[11.5px] leading-[1.35] font-semibold text-foreground md:text-xs">
+                            {spec.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <div className="relative z-[1] mt-5 flex flex-wrap items-center justify-between gap-4 md:mt-7">
+                      <span className="font-display text-[clamp(1.25rem,2vw,1.6rem)] leading-none font-black tracking-[-0.04em] text-foreground tabular-nums">
+                        {slide.price}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text">
+                        View product
+                        <ArrowRight
+                          className={cn(
+                            "size-4",
+                            !prefersReducedMotion &&
+                              "transition-transform duration-200 ease-out-quart group-hover/slide:translate-x-0.5",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            </CarouselItem>
-          );
-        })}
-      </CarouselContent>
+                </Link>
+              </CarouselItem>
+            );
+          })}
+        </CarouselContent>
+      </div>
 
-      <CarouselPrevious
-        size="icon-lg"
-        className="left-2 border-line bg-panel/80 text-gray-secondary backdrop-blur-sm hover:bg-secondary sm:left-3"
-      />
-      <CarouselNext
-        size="icon-lg"
-        className="right-2 border-line bg-panel/80 text-gray-secondary backdrop-blur-sm hover:bg-secondary sm:right-3"
-      />
+      {/* Rail: counter, segmented steps, round arrows. */}
+      <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-stretch md:gap-2.5">
+        <div
+          data-slot="carousel-counter"
+          aria-hidden="true"
+          className="order-2 flex items-baseline gap-1.5 px-1 font-mono text-[10px] tracking-[0.12em] text-foreground/45 md:order-1 md:px-1.5"
+        >
+          <b className="font-display text-xl leading-none font-black tracking-[-0.05em] text-foreground tabular-nums">
+            {pad(current + 1)}
+          </b>{" "}
+          <span>/ {pad(total)}</span>
+        </div>
 
-      <div className="mt-6 flex flex-col-reverse gap-4 md:mt-8 md:flex-row md:items-center md:justify-between md:gap-8">
         <div
           role="group"
-          aria-label="Carousel pagination"
-          className="flex w-full items-center gap-1 md:flex-1"
+          aria-label="Choose an object"
+          className="order-1 col-span-2 grid gap-1 md:order-2 md:col-span-1 md:gap-1.5"
+          style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
         >
           {slides.map((slide, index) => {
             const isActive = index === current;
@@ -179,37 +295,65 @@ export default function LandingCarouselSlides({
               <button
                 key={slide.slug}
                 type="button"
-                aria-label={`Show slide ${index + 1}: ${slide.title}`}
+                data-slot="step"
+                aria-label={`Show object ${index + 1}: ${slide.title}`}
                 aria-current={isActive ? "true" : undefined}
                 onClick={() => goTo(index)}
-                className="group/step flex h-11 min-w-11 flex-1 items-center rounded-full px-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className={cn(
+                  "group/step relative flex min-h-11 min-w-11 items-center justify-center gap-2 overflow-hidden rounded-xl border px-2.5 pt-2 pb-3 text-left transition-[color,background-color,border-color] duration-200 ease-out-quart focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-13 md:justify-start md:px-[11px]",
+                  isActive
+                    ? "border-action/48 bg-action/10 text-accent-text"
+                    : "border-line bg-surface-light text-foreground/70 hover:border-line-strong hover:bg-action/5 hover:text-foreground",
+                )}
               >
                 <span
+                  data-slot="step-num"
+                  className="shrink-0 font-mono text-[10px] tracking-[0.06em] tabular-nums opacity-80 md:text-[9.5px]"
+                >
+                  {pad(index + 1)}
+                </span>
+                <span
+                  data-slot="step-name"
+                  className="hidden min-w-0 truncate text-xs font-bold tracking-[0.015em] md:block"
+                >
+                  {slide.title}
+                </span>
+                <span
                   aria-hidden="true"
-                  className={cn(
-                    "block h-1.5 w-full rounded-full motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out-quart",
-                    isActive
-                      ? "bg-action"
-                      : "bg-line-strong group-hover/step:bg-foreground/40",
-                  )}
-                />
+                  className="absolute right-1.5 bottom-1 left-1.5 h-0.5 overflow-hidden rounded-full bg-foreground/8 md:right-2.5 md:left-2.5"
+                >
+                  <span
+                    className={cn(
+                      "block h-full rounded-full bg-action",
+                      !prefersReducedMotion &&
+                        "motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out-quart",
+                      isActive ? "w-full" : "w-0",
+                    )}
+                  />
+                </span>
               </button>
             );
           })}
         </div>
 
-        <p
-          data-slot="carousel-counter"
-          aria-hidden="true"
-          className="text-xs font-semibold tabular-nums tracking-[0.2em] text-foreground/60 md:text-right"
-        >
-          {pad(current + 1)}{" "}
-          <span className="text-foreground/30">/</span> {pad(total)}
-        </p>
+        <div className="order-3 flex items-center justify-end gap-2">
+          <CarouselPrevious
+            aria-label="Previous object"
+            variant="ghost"
+            size="icon"
+            className="static top-auto left-auto size-11 translate-y-0 border-line-strong bg-panel text-foreground hover:border-action hover:bg-action hover:text-action-foreground md:size-13"
+          />
+          <CarouselNext
+            aria-label="Next object"
+            variant="ghost"
+            size="icon"
+            className="static top-auto right-auto size-11 translate-y-0 border-line-strong bg-panel text-foreground hover:border-action hover:bg-action hover:text-action-foreground md:size-13"
+          />
+        </div>
       </div>
 
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        Slide {current + 1} of {total}
+        Object {current + 1} of {total}
         {activeSlide ? `: ${activeSlide.title}` : null}
       </p>
     </Carousel>

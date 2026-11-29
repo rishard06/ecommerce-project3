@@ -76,6 +76,15 @@ function renderSlides(products: StorefrontProductSummary[]) {
   );
 }
 
+function pad(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+/** Collapsed, entity-free text of an element (null-safe for narrow queries). */
+function text(element: Element | null | undefined) {
+  return (element?.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
 /** The manual carousel root; owns Home/End handling. */
 function carouselRoot(container: HTMLElement) {
   const root = container.querySelector<HTMLElement>('[data-slot="carousel"]');
@@ -85,7 +94,7 @@ function carouselRoot(container: HTMLElement) {
 
 function step(number: number) {
   return screen.getByRole("button", {
-    name: new RegExp(`^Show slide ${number}:`),
+    name: new RegExp(`^Show object ${number}:`),
   });
 }
 
@@ -100,6 +109,19 @@ function slideElements(container: HTMLElement) {
 /** jsdom has no `inert` property, so read the rendered attribute instead. */
 function isInert(element: HTMLElement) {
   return element.hasAttribute("inert");
+}
+
+/** Hidden slides leave the accessibility tree, not just the tab order. */
+function isAriaHidden(element: HTMLElement) {
+  return element.getAttribute("aria-hidden") === "true";
+}
+
+/** The real specs grid: Category / Price / Rating, no invented facts. */
+function specsOf(slide: HTMLElement) {
+  return Array.from(slide.querySelectorAll("dl > div")).map((row) => ({
+    label: text(row.querySelector("dt")),
+    value: text(row.querySelector("dd")),
+  }));
 }
 
 /** Tailwind spacing token → px, so touch targets are asserted, not eyeballed. */
@@ -128,15 +150,114 @@ function touchTarget(element: HTMLElement) {
 }
 
 describe("LandingCarouselSlides", () => {
-  it("links every slide to its product detail page", () => {
-    renderSlides([summary(1), summary(2)]);
+  it("labels the carousel distinctly from the section heading", () => {
+    const { container } = renderSlides([summary(1), summary(2)]);
+    const root = carouselRoot(container);
 
-    expect(
-      screen.getByRole("link", { name: "View Product 1" }).getAttribute("href"),
-    ).toBe("/products/product-1");
-    expect(
-      screen.getByRole("link", { name: "View Product 2" }).getAttribute("href"),
-    ).toBe("/products/product-2");
+    expect(root.getAttribute("aria-label")).toBe("The keep list objects");
+    // The section already owns `landing-carousel-heading`; reusing it here
+    // would nest a second landmark with the same name.
+    expect(root.getAttribute("aria-labelledby")).toBeNull();
+  });
+
+  it("links every slide to its product detail page", () => {
+    const { container } = renderSlides([summary(1), summary(2)]);
+
+    // Hidden slides are aria-hidden, so query the DOM, not the a11y tree.
+    const first = container.querySelector<HTMLAnchorElement>(
+      'a[aria-label="View Product 1"]',
+    );
+    const second = container.querySelector<HTMLAnchorElement>(
+      'a[aria-label="View Product 2"]',
+    );
+
+    expect(first?.getAttribute("href")).toBe("/products/product-1");
+    expect(second?.getAttribute("href")).toBe("/products/product-2");
+  });
+
+  it("shows an aria-hidden ghost number and a No. index on every slide", () => {
+    const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+    const [first, second] = slideElements(container);
+
+    const ghost = first.querySelector('[data-slot="slide-ghost"]');
+    expect(text(ghost)).toBe("01");
+    expect(ghost?.getAttribute("aria-hidden")).toBe("true");
+
+    const index = second.querySelector('[data-slot="slide-index"]');
+    expect(text(index)).toBe(`No. ${pad(2)} / ${pad(3)}`);
+    expect(index?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("sets the full real title with only its last word in serif italic", () => {
+    renderSlides([summary(1, { title: "Oak chopping board" })]);
+    const heading = screen.getByRole("heading", { level: 3 });
+
+    expect(text(heading)).toBe("Oak chopping board");
+
+    const accent = heading.querySelector("em");
+    expect(text(accent)).toBe("board");
+    expect(accent?.className).toContain("italic");
+    expect(accent?.className).toContain("font-display");
+    expect(accent?.className).toContain("text-accent-text");
+  });
+
+  it("shows the real category, price, and rating instead of invented specs", () => {
+    const { container } = renderSlides([
+      summary(1, { categoryName: "Kitchen", priceCents: 6800, rating: 4.8 }),
+    ]);
+    const [slide] = slideElements(container);
+
+    expect(specsOf(slide)).toEqual([
+      { label: "Category", value: "Kitchen" },
+      { label: "Price", value: "$68.00" },
+      { label: "Rating", value: "4.8 / 5" },
+    ]);
+
+    for (const invented of ["Material", "Finish", "Size"]) {
+      expect(slide.textContent).not.toContain(invented);
+    }
+  });
+
+  it("stamps the specimen plate with the shelf number, category, and price", () => {
+    const { container } = renderSlides([
+      summary(1, { categoryName: "Kitchen", priceCents: 6800 }),
+    ]);
+    const [slide] = slideElements(container);
+
+    expect(text(slide.querySelector('[data-slot="media-stamp"]'))).toBe(
+      "Shelf 01 / Kitchen",
+    );
+    expect(text(slide.querySelector('[data-slot="media-badge"]'))).toBe(
+      "No. 01",
+    );
+    expect(text(slide.querySelector('[data-slot="media-caption"]'))).toBe(
+      "$68.00",
+    );
+
+    for (const decorated of ["media-stamp", "media-badge", "media-caption"]) {
+      expect(
+        slide.querySelector(`[data-slot="${decorated}"]`)?.getAttribute(
+          "aria-hidden",
+        ),
+      ).toBe("true");
+    }
+  });
+
+  it("names every step from the real title and truncates the visible label", () => {
+    renderSlides([
+      summary(1, { title: "Oak chopping board" }),
+      summary(2, { title: "Cherry bedside table" }),
+    ]);
+
+    const first = step(1);
+    expect(first.getAttribute("aria-label")).toBe(
+      "Show object 1: Oak chopping board",
+    );
+
+    const name = first.querySelector('[data-slot="step-name"]');
+    expect(text(name)).toBe("Oak chopping board");
+    expect(name?.className).toContain("truncate");
+    expect(text(first.querySelector('[data-slot="step-num"]'))).toBe("01");
   });
 
   it("marks only the active step with aria-current", () => {
@@ -150,9 +271,7 @@ describe("LandingCarouselSlides", () => {
   it("is manual: no autoplay play/pause control", () => {
     renderSlides([summary(1), summary(2)]);
 
-    expect(
-      screen.queryByRole("button", { name: /pause|play/i }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /pause|play/i })).toBeNull();
   });
 
   it("moves the selection with Home and End", () => {
@@ -174,34 +293,38 @@ describe("LandingCarouselSlides", () => {
     const { container } = renderSlides([summary(1), summary(2), summary(3)]);
     const counter = container.querySelector('[data-slot="carousel-counter"]');
 
-    expect(counter?.textContent?.replace(/\s+/g, " ").trim()).toBe("01 / 03");
+    expect(counter?.getAttribute("aria-hidden")).toBe("true");
+    expect(text(counter)).toBe("01 / 03");
 
     fireEvent.keyDown(carouselRoot(container), { key: "End" });
 
-    expect(counter?.textContent?.replace(/\s+/g, " ").trim()).toBe("03 / 03");
+    expect(text(counter)).toBe("03 / 03");
   });
 
-  it("inerts every slide except the active one", () => {
+  it("inerts and hides every slide except the active one", () => {
     const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+    const slides = slideElements(container);
 
-    expect(slideElements(container).map(isInert)).toEqual([false, true, true]);
+    expect(slides.map(isInert)).toEqual([false, true, true]);
+    expect(slides.map(isAriaHidden)).toEqual([false, true, true]);
 
     fireEvent.keyDown(carouselRoot(container), { key: "End" });
 
-    expect(slideElements(container).map(isInert)).toEqual([true, true, false]);
+    expect(slides.map(isInert)).toEqual([true, true, false]);
+    expect(slides.map(isAriaHidden)).toEqual([true, true, false]);
   });
 
-  it("announces the active slide in a polite status region", () => {
+  it("announces the active object in a polite status region", () => {
     const { container } = renderSlides([summary(1), summary(2), summary(3)]);
     const status = screen.getByRole("status");
 
     expect(status.getAttribute("aria-live")).toBe("polite");
-    expect(status.textContent).toContain("Slide 1 of 3");
+    expect(status.textContent).toContain("Object 1 of 3");
     expect(status.textContent).toContain("Product 1");
 
     fireEvent.keyDown(carouselRoot(container), { key: "End" });
 
-    expect(status.textContent).toContain("Slide 3 of 3");
+    expect(status.textContent).toContain("Object 3 of 3");
     expect(status.textContent).toContain("Product 3");
   });
 
@@ -223,6 +346,23 @@ describe("LandingCarouselSlides", () => {
         `${control.getAttribute("aria-label")} width ${width}px`,
       ).toBeGreaterThanOrEqual(44);
     }
+  });
+
+  it("labels the previous and next arrows", () => {
+    renderSlides([summary(1), summary(2)]);
+
+    expect(
+      screen.getByRole("button", { name: "Previous object" }),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Next object" })).toBeDefined();
+  });
+
+  it("paints the specimen plate from the specimen token, never a raw hex", () => {
+    const { container } = renderSlides([summary(1)]);
+    const plate = container.querySelector('[data-slot="specimen"]');
+
+    expect(plate?.className).toContain("bg-specimen");
+    expect(plate?.className).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
   it("renders the placeholder instead of an image when the url is empty", () => {

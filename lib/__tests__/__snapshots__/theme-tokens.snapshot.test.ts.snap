@@ -48,6 +48,7 @@ exports[`theme token snapshots > matches the Tailwind alias block 1`] = `
   "--color-scrim": "var(--scrim)",
   "--color-secondary": "var(--secondary)",
   "--color-secondary-foreground": "var(--secondary-foreground)",
+  "--color-specimen": "var(--specimen)",
   "--color-surface-dark": "var(--surface-dark)",
   "--color-surface-light": "var(--surface-light)",
   "--ease-out-quart": "cubic-bezier(0.25, 1, 0.5, 1)",
@@ -128,6 +129,7 @@ exports[`theme token snapshots > matches the resolved dark-theme tokens 1`] = `
   "--scrim": "rgba(4, 10, 8, 0.6)",
   "--secondary": "#16221d",
   "--secondary-foreground": "#f1f7f3",
+  "--specimen": "#f7f2e8",
   "--surface-dark": "rgba(0, 0, 0, 0.24)",
   "--surface-light": "rgba(255, 255, 255, 0.06)",
 }
@@ -197,6 +199,7 @@ exports[`theme token snapshots > matches the resolved light-theme tokens 1`] = `
   "--scrim": "rgba(4, 10, 8, 0.35)",
   "--secondary": "#e6efeb",
   "--secondary-foreground": "#1b2a25",
+  "--specimen": "#f7f2e8",
   "--surface-dark": "rgba(16, 26, 23, 0.06)",
   "--surface-light": "rgba(255, 255, 255, 0.72)",
 }

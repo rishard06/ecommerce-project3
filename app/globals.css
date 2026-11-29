@@ -105,6 +105,9 @@
   /* ---- Surfaces & elevation ------------------------------------------- */
   --surface-light: rgba(255, 255, 255, 0.06);
   --surface-dark: rgba(0, 0, 0, 0.24);
+  /* Cream "specimen" paper the product sits on (carousel media plate). Warm in
+     both themes: the plate is a photographed backdrop, not a UI surface. */
+  --specimen: #f7f2e8;
 
   --radius: 1rem;
   --radius-panel: 1.5rem;
@@ -189,6 +192,7 @@
 
   --surface-light: rgba(255, 255, 255, 0.06);
   --surface-dark: rgba(0, 0, 0, 0.24);
+  --specimen: #f7f2e8;
 
   --elevation-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -8px rgba(0, 0, 0, 0.45);
   --elevation-panel: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 2px 6px rgba(0, 0, 0, 0.4),
@@ -261,6 +265,7 @@
 
     --surface-light: rgba(255, 255, 255, 0.72);
     --surface-dark: rgba(16, 26, 23, 0.06);
+    --specimen: #f7f2e8;
 
     --elevation-soft: 0 1px 2px rgba(16, 38, 30, 0.04), 0 6px 16px -8px rgba(16, 38, 30, 0.12);
     --elevation-panel: 0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 2px 6px rgba(16, 38, 30, 0.04),
@@ -300,6 +305,7 @@
     --action-foreground: light-dark(#101a17, #0c1311);
 
     --card: light-dark(rgba(255, 255, 255, 0.72), #121c18);
+    --specimen: light-dark(#f7f2e8, #f7f2e8);
     --popover: light-dark(#ffffff, #121c18);
     --secondary: light-dark(#e6efeb, #16221d);
     --secondary-foreground: light-dark(#1b2a25, #f1f7f3);
@@ -372,6 +378,7 @@
 
   --color-surface-light: var(--surface-light);
   --color-surface-dark: var(--surface-dark);
+  --color-specimen: var(--specimen);
 
   --shadow-soft: var(--elevation-soft);
   --shadow-panel: var(--elevation-panel);
