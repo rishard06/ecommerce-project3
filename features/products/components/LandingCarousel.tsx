@@ -78,7 +78,7 @@ export default async function LandingCarousel() {
                   objects on the shelf
                 </span>
               </div>
-              <div className="flex min-w-0 items-baseline gap-2.5 rounded-[14px] border border-action bg-action px-3 py-[11px] text-action-foreground min-[601px]:px-3.5 min-[601px]:py-3">
+              <div className="flex min-w-0 items-baseline gap-2.5 rounded-[14px] bg-action px-3 py-[11px] text-action-foreground min-[601px]:px-3.5 min-[601px]:py-3">
                 <b className="shrink-0 font-display text-[24px] leading-[0.9] font-black tracking-[-0.06em] min-[601px]:text-[27px]">
                   0
                 </b>

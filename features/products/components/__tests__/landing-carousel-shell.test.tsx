@@ -79,9 +79,21 @@ describe("landing carousel section shell", () => {
   });
 
   it("derives the shelf count from slides.length instead of a hardcoded number", () => {
-    expect(CODE).toContain("slides.length");
+    // The null guard already mentions `slides.length`, so the call itself must
+    // be bound to it: `padCount(5)` would otherwise pass every check below.
+    expect(CODE).toMatch(/padCount\(\s*slides\.length\s*\)/);
     expect(CODE).toMatch(/padStart\(2,\s*"0"\)/);
     expect(HEADER_BLOCK).toContain("{count}");
+
+    // The count has to land in the bg-card tile, inside its <b>, next to the
+    // "objects on the shelf" label — not in the eyebrow or the aside.
+    const countTile = HEADER_BLOCK.match(
+      /<div className="[^"]*\bbg-card\b[^"]*">([\s\S]*?)<\/div>/,
+    )?.[1];
+    expect(countTile, "the count tile must be the bg-card tile").toBeTruthy();
+    expect(countTile).toContain("{count}");
+    expect(countTile).toContain("objects on the shelf");
+
     expect(HEADER_COPY).toContain("objects on the shelf");
     // The only literal number on the shelf is the brand's "0 seasonal drops".
     expect(HEADER_COPY).toContain("0 seasonal drops");
