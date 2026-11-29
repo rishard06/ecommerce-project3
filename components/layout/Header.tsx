@@ -1,14 +1,16 @@
 import type { CSSProperties } from "react";
-import MeshGradientBackground from "./MeshGradientBackground";
 import Hero from "@/components/marketing/Hero";
 
 /**
  * Direction C hero shell.
  *
  * The sticky navigation owns the page's fixed bar; this `<header>` is the
- * full-bleed hero below it. The mesh is decorative: three token-driven blobs
- * drift on the compositor (see `.mesh > *` in globals.css) and are clipped by
- * the `.hero` frame, so they can never paint over the catalog.
+ * full-bleed hero below it. The background is the C mockup's radial wash
+ * (`.hero` in globals.css) plus three decorative blobs: the blobs are
+ * `absolute` and clipped by the `.hero` frame, so they can never paint over
+ * the catalog. There is deliberately no viewport-fixed mesh child: a fixed
+ * `-z-10` layer inside this `z-0` stacking context would paint above the
+ * unpositioned `<main>` and wash the whole page.
  *
  * The hero pulls up under the announcement + nav (negative margin) with equal
  * top padding, so its background starts at viewport top (y=0) while the copy
@@ -33,8 +35,6 @@ const MESH_BLOBS: ReadonlyArray<CSSProperties> = [
 export default function Header() {
   return (
     <header className="hero relative z-0 -mt-[calc(var(--announcement-h)+var(--nav-h))] pt-[calc(var(--announcement-h)+var(--nav-h))] text-foreground">
-      <MeshGradientBackground />
-
       <div
         className="mesh pointer-events-none absolute inset-[-15%] z-0 opacity-70 blur-[64px]"
         aria-hidden="true"

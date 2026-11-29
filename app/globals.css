@@ -674,7 +674,9 @@
     display: grid;
     place-items: safe center;
     overflow: clip;
-    /* C mockup hero: dark green wash at the top edge into the canvas. */
+    /* Opaque canvas first, then the C mockup wash: the hero must never be
+       translucent, or content scrolling under it shows through. */
+    background-color: var(--background);
     background-image: radial-gradient(
       120% 90% at 50% -10%,
       var(--hero-glow) 0%,
