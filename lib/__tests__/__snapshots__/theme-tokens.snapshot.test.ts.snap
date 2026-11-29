@@ -132,11 +132,11 @@ exports[`theme token snapshots > matches the resolved dark-theme tokens 1`] = `
 
 exports[`theme token snapshots > matches the resolved light-theme tokens 1`] = `
 {
-  "--accent": "#e9f3ff",
+  "--accent": "rgba(204, 243, 129, 0.18)",
   "--accent-500": "#ccf381",
   "--accent-600": "#beeb6b",
   "--accent-700": "#98c447",
-  "--accent-foreground": "#1b4a7a",
+  "--accent-foreground": "#58731c",
   "--accent-text": "#58731c",
   "--action": "#ccf381",
   "--action-foreground": "#101a17",

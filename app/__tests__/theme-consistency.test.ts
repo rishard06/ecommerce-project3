@@ -216,6 +216,15 @@ const LEGACY_BLUE_HEXES = [
   "#172a68",
 ] as const;
 
+/** Residual blue values outside the ramp: light accent tint and backdrop. */
+const RESIDUAL_BLUE = [
+  "#e9f3ff",
+  "#1b4a7a",
+  "#4682c8",
+  "#7fc2e2",
+  "rgba(70, 130, 200",
+] as const;
+
 describe("Direction C accent tokens", () => {
   it("pins the focus ring to the lime/olive accent pair", () => {
     expect(normalize(root["--ring"])).toBe("#ccf381");
@@ -257,6 +266,30 @@ describe("Direction C accent tokens", () => {
     );
 
     expect(survivors, `Legacy blue hexes: ${survivors.join(", ")}`).toEqual([]);
+  });
+
+  it("retires every residual blue value from the sheet", () => {
+    const withoutComments = CSS.replace(/\/\*[\s\S]*?\*\//g, "").toLowerCase();
+    const survivors = RESIDUAL_BLUE.filter((value) =>
+      withoutComments.includes(value),
+    );
+
+    expect(survivors, `Residual blue values: ${survivors.join(", ")}`).toEqual(
+      [],
+    );
+  });
+
+  it("keeps the light accent in the lime family", () => {
+    expect(normalize(light["--accent"])).toBe("rgba(204,243,129,0.18)");
+    expect(normalize(light["--accent-foreground"])).toBe("#58731c");
+
+    // The progressive-enhancement block upgrades to the same light values.
+    expect(CSS).toContain(
+      "--accent: light-dark(rgba(204, 243, 129, 0.18), rgba(204, 243, 129, 0.12))",
+    );
+    expect(CSS).toContain(
+      "--accent-foreground: light-dark(#58731c, #ccf381)",
+    );
   });
 
   it("defines the dark scrim on both canvas scopes and the light fallback", () => {

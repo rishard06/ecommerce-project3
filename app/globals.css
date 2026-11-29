@@ -233,8 +233,8 @@
     --secondary-foreground: #1b2a25;
     --muted: #e9f0ed;
     --muted-foreground: #56655f;
-    --accent: #e9f3ff;
-    --accent-foreground: #1b4a7a;
+    --accent: rgba(204, 243, 129, 0.18);
+    --accent-foreground: #58731c;
     --destructive: #d64545;
     --destructive-foreground: #ffffff;
     --border: var(--line);
@@ -286,8 +286,8 @@
     --secondary-foreground: light-dark(#1b2a25, #f1f7f3);
     --muted: light-dark(#e9f0ed, #16221d);
     --muted-foreground: light-dark(#56655f, #93a79d);
-    --accent: light-dark(#e9f3ff, rgba(204, 243, 129, 0.12));
-    --accent-foreground: light-dark(#1b4a7a, #ccf381);
+    --accent: light-dark(rgba(204, 243, 129, 0.18), rgba(204, 243, 129, 0.12));
+    --accent-foreground: light-dark(#58731c, #ccf381);
     --destructive: light-dark(#d64545, #ff6b6b);
     --destructive-foreground: light-dark(#ffffff, #1a0d0d);
     --border: var(--line);
@@ -387,7 +387,7 @@
     background-color: var(--background);
     background-image:
       radial-gradient(120% 80% at 50% -10%, rgba(204, 243, 129, 0.14), transparent 60%),
-      radial-gradient(90% 60% at 100% 0%, rgba(70, 130, 200, 0.1), transparent 55%),
+      radial-gradient(90% 60% at 100% 0%, rgba(204, 243, 129, 0.1), transparent 55%),
       radial-gradient(80% 60% at 0% 100%, rgba(152, 196, 71, 0.08), transparent 55%);
     background-attachment: fixed;
     color: var(--foreground);
