@@ -125,6 +125,9 @@ describe("shell container", () => {
     const header = container.querySelector("header");
     expect(header).not.toBeNull();
     expect(header?.className).toContain("hero");
+    // The fixed mesh backdrop must stay visible: an opaque header background
+    // paints over its own -z-10 child and hides the WebGL mesh + grain.
+    expect(header?.className).not.toContain("bg-background");
 
     const shell = header?.querySelector(":scope > .shell");
     expect(shell).not.toBeNull();

@@ -32,7 +32,7 @@ const MESH_BLOBS: ReadonlyArray<CSSProperties> = [
 
 export default function Header() {
   return (
-    <header className="hero relative z-0 -mt-[calc(var(--announcement-h)+var(--nav-h))] bg-background pt-[calc(var(--announcement-h)+var(--nav-h))] text-foreground">
+    <header className="hero relative z-0 -mt-[calc(var(--announcement-h)+var(--nav-h))] pt-[calc(var(--announcement-h)+var(--nav-h))] text-foreground">
       <MeshGradientBackground />
 
       <div
