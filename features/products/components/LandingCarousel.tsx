@@ -18,9 +18,22 @@ export default async function LandingCarousel() {
   return (
     <section className="w-full px-4 pb-6 pt-2 sm:px-6 md:pb-10 md:pt-6">
       <div className="mx-auto w-full max-w-7xl">
-        <h2 id="landing-carousel-heading" className="sr-only">
-          Product highlights
-        </h2>
+        <div className="mb-6 flex flex-col gap-2 border-b border-line pb-5 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-6">
+          <div>
+            <p className="text-[10.5px] font-semibold tracking-[0.22em] text-accent-text uppercase">
+              Product highlights
+            </p>
+            <h2
+              id="landing-carousel-heading"
+              className="mt-2 font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-foreground"
+            >
+              The Keep List
+            </h2>
+          </div>
+          <p className="max-w-sm text-sm leading-relaxed text-foreground/70 md:text-right">
+            Real catalog pieces, chosen for how they hold up over time.
+          </p>
+        </div>
         <LandingCarouselSlides slides={slides} />
       </div>
     </section>
