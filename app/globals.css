@@ -46,7 +46,7 @@
   --mesh-mid: #2f6b52;
   --mesh-lime: #ccf381;
   /* Hero top wash: the C mockup's radial backdrop, dark green into canvas. */
-  --hero-glow: #132620;
+  --hero-glow: #1b3a2c;
 
   /* ---- Typography ------------------------------------------------------ */
   /* The C mockup's "muted" is text, so it maps to --muted-foreground / --ink-2.
@@ -149,7 +149,7 @@
   --mesh-deep: #12402f;
   --mesh-mid: #2f6b52;
   --mesh-lime: #ccf381;
-  --hero-glow: #132620;
+  --hero-glow: #1b3a2c;
 
   --ink-2: #c2d1c9;
   --font-color-primary: #f1f7f3;
@@ -293,7 +293,7 @@
     --line-strong: light-dark(rgba(23, 53, 42, 0.18), rgba(255, 255, 255, 0.16));
 
     --ink-2: light-dark(#34433d, #c2d1c9);
-    --hero-glow: light-dark(#e3efe8, #132620);
+    --hero-glow: light-dark(#e3efe8, #1b3a2c);
     --font-color-primary: light-dark(#17231f, #f1f7f3);
     --font-color-secondary: light-dark(#34433d, #c2d1c9);
     --font-color-tertiary: light-dark(#56655f, #93a79d);
