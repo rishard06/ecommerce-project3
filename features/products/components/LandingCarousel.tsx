@@ -54,7 +54,7 @@ export default async function LandingCarousel() {
       />
 
       <div className="mx-auto w-full max-w-7xl">
-        <header className="mb-[clamp(30px,4vw,54px)] grid grid-cols-1 items-start gap-[26px] min-[880px]:grid-cols-[minmax(0,1.42fr)_minmax(260px,0.58fr)] min-[880px]:items-end min-[880px]:gap-[clamp(24px,4vw,64px)] min-[880px]:max-[1080px]:grid-cols-[minmax(0,1.25fr)_minmax(250px,0.75fr)]">
+        <div className="mb-[clamp(30px,4vw,54px)] grid grid-cols-1 items-start gap-[26px] min-[880px]:grid-cols-[minmax(0,1.42fr)_minmax(260px,0.58fr)] min-[880px]:items-end min-[880px]:gap-[clamp(24px,4vw,64px)] min-[880px]:max-[1080px]:grid-cols-[minmax(0,1.25fr)_minmax(250px,0.75fr)]">
           <div>
             <p className="flex items-center gap-2.5 font-mono text-[10.5px] font-semibold tracking-[0.22em] text-accent-text uppercase">
               <span
@@ -103,7 +103,7 @@ export default async function LandingCarousel() {
               </div>
             </div>
           </div>
-        </header>
+        </div>
 
         <LandingCarouselSlides slides={slides} />
       </div>

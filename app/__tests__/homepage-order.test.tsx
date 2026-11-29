@@ -33,9 +33,12 @@ describe("homepage section order", () => {
 
   it("mounts the carousel after the ticker and before the featured catalog", () => {
     const ticker = indexOf("<Ticker items={TICKER_ITEMS} />");
-    const carousel = indexOf("<LandingCarousel />");
+    const carousel = indexOf("{carousel}");
     const catalog = indexOf("{catalog}");
 
+    // Resolved like the catalog owner (not JSX) so jsdom contract tests
+    // can render the page: async JSX suspends outside a real server.
+    indexOf("const carousel = await LandingCarousel();");
     expect(carousel).toBeGreaterThan(ticker);
     expect(carousel).toBeLessThan(catalog);
   });

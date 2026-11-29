@@ -23,9 +23,13 @@ const TICKER_ITEMS = [
  * Bento DOM order is the visual order, so keyboard tab order never diverges.
  */
 export default async function Home() {
-  // Resolve the async bento owner here so the page tree is a plain element
+  // Resolve the async owners here so the page tree is a plain element
   // composition; the catalog shells are server components with no boundary.
+  // LandingCarousel is awaited (not <LandingCarousel />) for the same
+  // reason: JSX-position async components suspend in jsdom, which breaks
+  // the homepage contract tests that render this page.
   const catalog = await FeatureProducts();
+  const carousel = await LandingCarousel();
 
   return (
     <>
@@ -40,7 +44,7 @@ export default async function Home() {
 
       <main id="content" tabIndex={-1} className="scroll-mt-24">
         <Ticker items={TICKER_ITEMS} />
-        <LandingCarousel />
+        {carousel}
         {catalog}
         <CraftBand />
       </main>
