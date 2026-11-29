@@ -32,8 +32,12 @@ function splitLastWord(title: string) {
   return { lead: words.join(" "), accent };
 }
 
-/** Real catalog rating, formatted like the mockup's spec value: "4.8 / 5". */
+/**
+ * Real catalog rating, formatted like the mockup's spec value: "4.8 / 5".
+ * The schema defaults to 0 for unrated rows, so 0 is "unknown", not "0.0 / 5".
+ */
 function formatRating(rating: number) {
+  if (rating <= 0) return "—";
   return `${rating.toFixed(1)} / 5`;
 }
 
@@ -58,10 +62,37 @@ export default function LandingCarouselSlides({
   const total = slides.length;
   const activeSlide = slides[current] ?? slides[0];
 
+  /* Focus bookkeeping: Embla inerts the old slide on every select, which would
+     drop keyboard focus to <body>. Both refs let the select handler (bound to
+     `api` only) read the live selection without capturing a stale render. */
+  const stageRef = React.useRef<HTMLDivElement>(null);
+  const currentRef = React.useRef(0);
+  const restoreFocusRef = React.useRef(false);
+
   React.useEffect(() => {
     if (!api) return;
 
-    const onSelect = () => setCurrent(api.selectedScrollSnap());
+    const onSelect = () => {
+      const next = api.selectedScrollSnap();
+      const previous = currentRef.current;
+
+      if (next !== previous) {
+        const items = stageRef.current?.querySelectorAll<HTMLElement>(
+          '[data-slot="carousel-item"]',
+        );
+
+        /* Only follow focus that the carousel itself is about to inert: a
+           shopper on the rail or the arrows keeps their own control. */
+        if (items?.[previous]?.contains(document.activeElement)) {
+          restoreFocusRef.current = true;
+        }
+
+        currentRef.current = next;
+      }
+
+      setCurrent(next);
+    };
+
     onSelect();
     api.on("select", onSelect);
     api.on("reInit", onSelect);
@@ -72,9 +103,22 @@ export default function LandingCarouselSlides({
     };
   }, [api]);
 
+  React.useEffect(() => {
+    if (!restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+
+    const items = stageRef.current?.querySelectorAll<HTMLElement>(
+      '[data-slot="carousel-item"]',
+    );
+    items?.[current]?.querySelector<HTMLAnchorElement>("a")?.focus({
+      preventScroll: true,
+    });
+  }, [current]);
+
   const goTo = React.useCallback(
     (index: number) => {
       const target = Math.min(Math.max(index, 0), total - 1);
+      currentRef.current = target;
       setCurrent(target);
       api?.scrollTo(target);
     },
@@ -95,6 +139,7 @@ export default function LandingCarouselSlides({
   return (
     <Carousel
       aria-label="The keep list objects"
+      aria-describedby="landing-carousel-help"
       className="w-full"
       opts={{
         loop: true,
@@ -105,7 +150,10 @@ export default function LandingCarouselSlides({
       onKeyDown={handleKeyDown}
     >
       {/* Stage: one card on the panel surface, every slide inside it. */}
-      <div className="relative overflow-hidden rounded-[clamp(18px,5vw,1.75rem)] border border-line bg-panel shadow-panel">
+      <div
+        ref={stageRef}
+        className="relative overflow-hidden rounded-[clamp(18px,5vw,1.75rem)] border border-line bg-panel shadow-panel"
+      >
         <span
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-0 z-20 h-0.5 w-[min(34%,360px)] bg-[linear-gradient(90deg,var(--action),transparent)] opacity-85"
@@ -159,6 +207,16 @@ export default function LandingCarouselSlides({
                       className="pointer-events-none absolute inset-2 rounded-[6px] border border-action-foreground/15 md:inset-3"
                     />
 
+                    {/* Mockup corner ticks: two 8px L-brackets on TL and BR. */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-2 left-2 size-2 border-t border-l border-action-foreground/40 md:top-3 md:left-3"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-2 bottom-2 size-2 border-r border-b border-action-foreground/40 md:right-3 md:bottom-3"
+                    />
+
                     <span
                       data-slot="media-stamp"
                       aria-hidden="true"
@@ -170,12 +228,12 @@ export default function LandingCarouselSlides({
                     <span
                       data-slot="media-badge"
                       aria-hidden="true"
-                      className="absolute top-3.5 right-3.5 grid size-13 rotate-[7deg] place-items-center rounded-full bg-action text-action-foreground shadow-soft sm:top-4 sm:right-4"
+                      className="absolute top-3.5 right-3.5 grid size-13 rotate-[7deg] place-items-center rounded-full bg-action text-action-foreground shadow-soft sm:top-4 sm:right-4 md:size-[66px]"
                     >
                       <small className="block text-center font-mono text-[6px] leading-none font-semibold tracking-[0.16em] uppercase">
                         No.{" "}
                       </small>
-                      <b className="mt-0.5 block text-center font-display text-base leading-none font-black tracking-[-0.08em]">
+                      <b className="mt-0.5 block text-center font-display text-base leading-none font-black tracking-[-0.08em] md:text-[19px]">
                         {pad(index + 1)}
                       </b>
                     </span>
@@ -224,7 +282,7 @@ export default function LandingCarouselSlides({
                       </em>
                     </h3>
 
-                    <p className="relative z-[1] m-0 max-w-[48ch] text-sm leading-[1.68] text-foreground/70 md:max-w-[37ch] md:text-[clamp(13.5px,1.08vw,15px)]">
+                    <p className="relative z-[1] m-0 line-clamp-3 max-w-[48ch] text-sm leading-[1.68] text-foreground/70 md:max-w-[37ch] md:text-[clamp(13.5px,1.08vw,15px)]">
                       {slide.description}
                     </p>
 
@@ -341,13 +399,13 @@ export default function LandingCarouselSlides({
             aria-label="Previous object"
             variant="ghost"
             size="icon"
-            className="static top-auto left-auto size-11 translate-y-0 border-line-strong bg-panel text-foreground hover:border-action hover:bg-action hover:text-action-foreground md:size-13"
+            className="static top-auto left-auto size-11 translate-y-0 border-line-strong bg-panel text-foreground hover:border-action hover:bg-action hover:text-action-foreground focus-visible:ring-[3px] focus-visible:ring-ring/70 md:size-13"
           />
           <CarouselNext
             aria-label="Next object"
             variant="ghost"
             size="icon"
-            className="static top-auto right-auto size-11 translate-y-0 border-line-strong bg-panel text-foreground hover:border-action hover:bg-action hover:text-action-foreground md:size-13"
+            className="static top-auto right-auto size-11 translate-y-0 border-line-strong bg-panel text-foreground hover:border-action hover:bg-action hover:text-action-foreground focus-visible:ring-[3px] focus-visible:ring-ring/70 md:size-13"
           />
         </div>
       </div>
@@ -355,6 +413,11 @@ export default function LandingCarouselSlides({
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         Object {current + 1} of {total}
         {activeSlide ? `: ${activeSlide.title}` : null}
+      </p>
+
+      <p id="landing-carousel-help" className="sr-only">
+        Use the arrow keys to move between objects, Home and End to jump to the
+        first and last, or swipe on a touch screen.
       </p>
     </Carousel>
   );

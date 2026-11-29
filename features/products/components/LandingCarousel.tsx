@@ -10,6 +10,21 @@ function padCount(value: number) {
   return String(value).padStart(2, "0");
 }
 
+/** Small counts read better as words in the display heading ("Six things,"). */
+const COUNT_WORDS = [
+  "Zero",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+] as const;
+
+function countWord(value: number) {
+  return COUNT_WORDS[value] ?? String(value);
+}
+
 /**
  * Landing carousel: highest-rated real catalog products, fetched on the server
  * and handed to the client only for embla (drag, keys, rail) and hooks.
@@ -52,15 +67,15 @@ export default async function LandingCarousel() {
               id="landing-carousel-heading"
               className="mt-[18px] max-w-[12ch] text-balance font-display text-[clamp(2.5rem,12.4vw,3.6rem)] leading-[0.87] font-black tracking-[-0.06em] text-foreground min-[601px]:text-[clamp(3.6rem,6.6vw,6.1rem)]"
             >
-              Kept{" "}
+              {countWord(slides.length)} things,{" "}
               <em className="inline-block pr-[0.04em] font-display font-normal italic leading-[0.94] tracking-[-0.035em] text-accent-text">
-                close.
+                kept close.
               </em>
             </h2>
           </div>
 
-          <div className="grid min-w-0 grid-cols-1 items-start gap-[18px] pb-1.5 min-[601px]:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)] min-[601px]:gap-[22px] min-[881px]:block">
-            <p className="mb-0 max-w-[34ch] border-l border-line pl-[18px] text-[clamp(13.5px,1.15vw,15px)] leading-[1.68] text-foreground/70 min-[881px]:mb-5">
+          <div className="grid min-w-0 grid-cols-1 items-start gap-[18px] pb-1.5 min-[601px]:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)] min-[601px]:gap-[22px] min-[880px]:block">
+            <p className="mb-0 max-w-[34ch] border-l border-line pl-[18px] text-[clamp(13.5px,1.15vw,15px)] leading-[1.68] text-foreground/70 min-[880px]:mb-5">
               A short shelf of what we&rsquo;d buy twice. Chosen for material,
               joinery, and the way it ages. No drop calendar, no countdown.
             </p>

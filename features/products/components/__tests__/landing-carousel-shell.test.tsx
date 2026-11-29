@@ -61,9 +61,11 @@ describe("landing carousel section shell", () => {
       /<h2\b[^>]*id="landing-carousel-heading"[^>]*>([\s\S]*?)<\/h2>/,
     )?.[1];
 
-    expect(h2Body).toContain("Kept");
-    // "close." is the serif italic accent, per the mockup.
-    expect(h2Body).toMatch(/<em\b[^>]*>\s*close\.\s*<\/em>/);
+    expect(h2Body).toContain("things,");
+    // The count is a word ("Six things,") derived from the real slide count.
+    expect(h2Body).toMatch(/countWord\(\s*slides\.length\s*\)/);
+    // "kept close." is the serif italic accent, per the mockup.
+    expect(h2Body).toMatch(/<em\b[^>]*>\s*kept close\.\s*<\/em>/);
   });
 
   it("keeps the mockup's eyebrow and drops the volume counter", () => {

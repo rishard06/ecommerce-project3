@@ -105,8 +105,9 @@
   /* ---- Surfaces & elevation ------------------------------------------- */
   --surface-light: rgba(255, 255, 255, 0.06);
   --surface-dark: rgba(0, 0, 0, 0.24);
-  /* Cream "specimen" paper the product sits on (carousel media plate). Warm in
-     both themes: the plate is a photographed backdrop, not a UI surface. */
+  /* Cream "specimen" paper: the carousel media plate and the stamp/badge ink
+     printed over it (bg-specimen / text-specimen). Warm in both themes: the
+     plate reads as a photographed backdrop, not a themed surface. */
   --specimen: #f7f2e8;
 
   --radius: 1rem;

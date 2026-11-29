@@ -62,6 +62,14 @@ describe("toLandingCarouselSlides", () => {
     expect(slide.rating).toBe(4.8);
   });
 
+  it("keeps an unrated product's zero rating for the UI to interpret", () => {
+    // The schema default is 0, and the carousel sorts rating desc, so short
+    // catalogs do surface unrated rows. The mapping must not invent a rating.
+    const [slide] = toLandingCarouselSlides([summary(1, { rating: 0 })]);
+
+    expect(slide.rating).toBe(0);
+  });
+
   it("falls back to the placeholder when the image url is empty or blank", () => {
     const slides = toLandingCarouselSlides([
       summary(1, { image: "" }),

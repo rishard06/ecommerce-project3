@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { StorefrontProductSummary } from "@/features/catalog/server/catalog-view";
@@ -173,6 +173,12 @@ describe("LandingCarouselSlides", () => {
 
     expect(first?.getAttribute("href")).toBe("/products/product-1");
     expect(second?.getAttribute("href")).toBe("/products/product-2");
+
+    // The active slide is the only one in the accessibility tree, so the named
+    // link must be reachable by role, not just by DOM query.
+    expect(
+      screen.getByRole("link", { name: "View Product 1" }),
+    ).toBeTruthy();
   });
 
   it("shows an aria-hidden ghost number and a No. index on every slide", () => {
@@ -216,6 +222,15 @@ describe("LandingCarouselSlides", () => {
     for (const invented of ["Material", "Finish", "Size"]) {
       expect(slide.textContent).not.toContain(invented);
     }
+  });
+
+  it("shows a dash instead of a fabricated rating for unrated products", () => {
+    // rating 0 is the schema default ("no rating yet"), never "0.0 / 5".
+    const { container } = renderSlides([summary(1, { rating: 0 })]);
+    const [slide] = slideElements(container);
+
+    expect(specsOf(slide)).toContainEqual({ label: "Rating", value: "—" });
+    expect(slide.textContent).not.toContain("0.0 / 5");
   });
 
   it("stamps the specimen plate with the shelf number, category, and price", () => {
@@ -314,6 +329,26 @@ describe("LandingCarouselSlides", () => {
     expect(slides.map(isAriaHidden)).toEqual([true, true, false]);
   });
 
+  it("moves keyboard focus with the active slide instead of dropping to body", async () => {
+    // Embla inerts the old slide after an arrow key, which blurs its link; the
+    // focused element must land on the newly active slide's link instead.
+    const { container } = renderSlides([summary(1), summary(2), summary(3)]);
+    const first = screen.getByRole("link", { name: "View Product 1" });
+    first.focus();
+
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("link", { name: "View Product 2" }).closest("[inert]"),
+      ).toBeNull();
+    });
+
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      "View Product 2",
+    );
+  });
+
   it("announces the active object in a polite status region", () => {
     const { container } = renderSlides([summary(1), summary(2), summary(3)]);
     const status = screen.getByRole("status");
@@ -355,6 +390,33 @@ describe("LandingCarouselSlides", () => {
       screen.getByRole("button", { name: "Previous object" }),
     ).toBeDefined();
     expect(screen.getByRole("button", { name: "Next object" })).toBeDefined();
+  });
+
+  it("gives both arrows a visible focus ring at the usage site", () => {
+    // The shared primitive renders `outline-none` with only a faint shadow, so
+    // the ring has to come from the consumer; it must land on the button itself.
+    renderSlides([summary(1), summary(2)]);
+
+    for (const name of ["Previous object", "Next object"]) {
+      const arrow = screen.getByRole("button", { name });
+      expect(arrow.className).toContain("focus-visible:ring-[3px]");
+      expect(arrow.className).toMatch(/focus-visible:ring-ring/);
+    }
+  });
+
+  it("describes the keyboard and touch controls on the region", () => {
+    const { container } = renderSlides([summary(1), summary(2)]);
+    const root = carouselRoot(container);
+
+    expect(root.getAttribute("aria-describedby")).toBe(
+      "landing-carousel-help",
+    );
+
+    const help = container.querySelector("#landing-carousel-help");
+    expect(help?.className).toContain("sr-only");
+    expect(text(help)).toMatch(/arrow keys/);
+    expect(text(help)).toMatch(/Home and End/);
+    expect(text(help)).toMatch(/swipe/);
   });
 
   it("paints the specimen plate from the specimen token, never a raw hex", () => {
