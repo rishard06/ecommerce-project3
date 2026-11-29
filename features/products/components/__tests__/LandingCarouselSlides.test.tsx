@@ -365,6 +365,29 @@ describe("LandingCarouselSlides", () => {
     expect(plate?.className).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
+  it("draws the slide focus ring inside the clipped stage", () => {
+    // The ring is the only focus indicator on the full-bleed slide link, and
+    // the stage, CarouselContent, and item all clip at that same border box.
+    const { container } = renderSlides([summary(1)]);
+    const link = container.querySelector("a");
+
+    expect(link?.className).toContain("focus-visible:ring-inset");
+  });
+
+  it("paints spec labels with a muted text token, not low-opacity ink", () => {
+    // "Category / Price / Rating" is real content at 8-8.5px: it needs 4.5:1
+    // in both themes, so it cannot ride on a low-opacity foreground.
+    const { container } = renderSlides([summary(1)]);
+    const labels = Array.from(container.querySelectorAll("dl dt"));
+
+    expect(labels).toHaveLength(3);
+
+    for (const label of labels) {
+      expect(label.className).toContain("text-muted-foreground");
+      expect(label.className).not.toMatch(/text-foreground\/\d+/);
+    }
+  });
+
   it("renders the placeholder instead of an image when the url is empty", () => {
     const { container } = renderSlides([summary(1, { image: "" })]);
 

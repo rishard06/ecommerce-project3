@@ -127,7 +127,7 @@ export default function LandingCarouselSlides({
                 <Link
                   href={`/products/${slide.slug}`}
                   aria-label={`View ${slide.title}`}
-                  className="group/slide grid min-w-0 grid-cols-1 items-start gap-0 rounded-[inherit] p-2.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:min-h-[clamp(540px,62vh,660px)] md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:items-stretch md:gap-[clamp(18px,3vw,44px)] md:p-[clamp(18px,3.2vw,42px)]"
+                  className="group/slide grid min-w-0 grid-cols-1 items-start gap-0 rounded-[inherit] p-2.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset focus-visible:outline-none md:min-h-[clamp(540px,62vh,660px)] md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:items-stretch md:gap-[clamp(18px,3vw,44px)] md:p-[clamp(18px,3.2vw,42px)]"
                 >
                   {/* Specimen plate: cream paper, real product image on top. */}
                   <figure
@@ -235,7 +235,7 @@ export default function LandingCarouselSlides({
                         { label: "Rating", value: formatRating(slide.rating) },
                       ].map((spec) => (
                         <div key={spec.label} className="min-w-0">
-                          <dt className="mb-1 font-mono text-[8px] leading-[1.35] font-medium tracking-[0.16em] text-foreground/45 uppercase md:mb-[5px] md:text-[8.5px]">
+                          <dt className="mb-1 font-mono text-[8px] leading-[1.35] font-medium tracking-[0.16em] text-muted-foreground uppercase md:mb-[5px] md:text-[8.5px]">
                             {spec.label}
                           </dt>
                           <dd className="m-0 text-[11.5px] leading-[1.35] font-semibold text-foreground md:text-xs">
