@@ -53,7 +53,7 @@ export function OrderSummary() {
         </dl>
 
         <div className="space-y-3">
-          <p className="rounded-2xl border border-white/40 bg-white/30 px-4 py-3 text-xs font-medium leading-relaxed text-gray-tertiary">
+          <p className="rounded-2xl border border-line bg-panel/30 px-4 py-3 text-xs font-medium leading-relaxed text-gray-tertiary">
             {hasSelection
               ? "Promo codes are applied at checkout against live server pricing."
               : "Check at least one item to continue — only selected items go to checkout."}
@@ -87,7 +87,7 @@ export function OrderSummary() {
             {[CreditCard, Wallet, Landmark].map((Icon, index) => (
               <div
                 key={index}
-                className="flex h-8 w-12 items-center justify-center rounded-lg border border-white/50 bg-white/50"
+                className="flex h-8 w-12 items-center justify-center rounded-lg border border-line-strong bg-panel/60"
               >
                 <Icon className="size-4 text-gray-tertiary" aria-hidden="true" />
               </div>

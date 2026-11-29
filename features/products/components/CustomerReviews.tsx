@@ -28,11 +28,11 @@ export function CustomerReviews({ reviews, rating, totalReviews }: CustomerRevie
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
         stars.push(
-          <Star key={i} className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+          <Star key={i} className="size-4 fill-accent-text text-accent-text" aria-hidden="true" />
         );
       } else if (i === fullStars && hasHalfStar) {
         stars.push(
-          <StarHalf key={i} className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+          <StarHalf key={i} className="size-4 fill-accent-text text-accent-text" aria-hidden="true" />
         );
       } else {
         stars.push(
@@ -112,7 +112,7 @@ export function CustomerReviews({ reviews, rating, totalReviews }: CustomerRevie
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <Avatar className="size-11 ring-1 ring-white/60">
+                    <Avatar className="size-11 ring-1 ring-line-strong">
                       <AvatarFallback className="bg-accent-500/25 font-semibold text-accent-text">
                         {review.userName.charAt(0)}
                       </AvatarFallback>
@@ -132,7 +132,7 @@ export function CustomerReviews({ reviews, rating, totalReviews }: CustomerRevie
                             className={cn(
                               "size-3",
                               index < review.rating
-                                ? "fill-yellow-500 text-yellow-500"
+                                ? "fill-accent-text text-accent-text"
                                 : "text-gray-quaternary"
                             )}
                             aria-hidden="true"
@@ -178,7 +178,7 @@ export function CustomerReviews({ reviews, rating, totalReviews }: CustomerRevie
           )}
           <Button
             variant="outline"
-            className="h-12 w-full rounded-full border-gray-primary/15 bg-white/40 text-base font-semibold text-gray-secondary hover:bg-white/70"
+            className="h-12 w-full rounded-full border-gray-primary/15 bg-panel/45 text-base font-semibold text-gray-secondary hover:bg-panel-2"
           >
             Load more reviews
           </Button>

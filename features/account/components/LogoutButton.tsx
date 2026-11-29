@@ -24,7 +24,7 @@ export function LogoutButton() {
       variant="outline"
       onClick={handleLogout}
       disabled={isSigningOut}
-      className="h-11 rounded-full border-gray-primary/15 px-6 font-semibold text-gray-primary hover:bg-white/60"
+      className="h-11 rounded-full border-gray-primary/15 px-6 font-semibold text-gray-primary hover:bg-panel-2"
     >
       {isSigningOut ? (
         <>

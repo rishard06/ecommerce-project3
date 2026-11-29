@@ -82,7 +82,7 @@ export default function AnnouncementBar() {
       {dismissed ? null : (
         <aside
           aria-label="Announcement"
-          className="relative flex h-full w-full items-center justify-center bg-gray-primary px-12 text-background"
+          className="relative flex h-full w-full items-center justify-center border-b border-line bg-panel-2 px-12 text-ink-2"
         >
           <p className="truncate text-xs font-medium tracking-[0.08em] uppercase">
             {ANNOUNCEMENT_MESSAGE}
@@ -91,7 +91,7 @@ export default function AnnouncementBar() {
             type="button"
             onClick={dismiss}
             aria-label="Dismiss announcement"
-            className="absolute inset-y-0 right-1 flex w-8 items-center justify-center rounded-full text-background/70 hover:bg-background/10 hover:text-background"
+            className="absolute inset-y-0 right-1 flex w-8 items-center justify-center rounded-full text-ink-2/70 hover:bg-background/10 hover:text-foreground"
           >
             <XIcon className="size-3.5" aria-hidden="true" />
           </button>

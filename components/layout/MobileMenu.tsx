@@ -130,7 +130,7 @@ export default function MobileMenu() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-40 bg-gray-primary/25 backdrop-blur-[2px] md:hidden"
+              className="fixed inset-0 z-40 bg-scrim backdrop-blur-[2px] md:hidden"
             />
 
             <motion.div
@@ -180,7 +180,7 @@ export default function MobileMenu() {
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
                     placeholder="Search products…"
-                    className="h-11 w-full rounded-full border-transparent bg-white/50 pl-10 pr-4 text-sm placeholder:text-gray-quaternary focus-visible:bg-white/80"
+                    className="h-11 w-full rounded-full border-transparent bg-panel/60 pl-10 pr-4 text-sm placeholder:text-gray-quaternary focus-visible:bg-panel/80"
                   />
                   <SearchIcon
                     className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-tertiary"
@@ -194,7 +194,7 @@ export default function MobileMenu() {
                   asChild
                   variant="ghost"
                   size="icon"
-                  className="rounded-full border border-white/40 bg-white/20 text-gray-primary hover:bg-white/40"
+                  className="rounded-full border-line-strong bg-panel/30 text-gray-primary hover:bg-panel-2"
                 >
                   <Link
                     href="/favorites"
@@ -209,7 +209,7 @@ export default function MobileMenu() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="relative rounded-full border border-white/40 bg-white/20 text-gray-primary hover:bg-white/40"
+                  className="relative rounded-full border-line-strong bg-panel/30 text-gray-primary hover:bg-panel-2"
                   onClick={() => setIsCartPreviewOpen(true)}
                   aria-haspopup="dialog"
                   aria-expanded={isCartPreviewOpen}
@@ -224,7 +224,7 @@ export default function MobileMenu() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="rounded-full border border-white/40 bg-white/20 text-gray-primary hover:bg-white/40"
+                      className="rounded-full border-line-strong bg-panel/30 text-gray-primary hover:bg-panel-2"
                       aria-label={session?.user ? "Account menu" : "Sign in"}
                     >
                       {session?.user?.image ? (
@@ -318,7 +318,7 @@ export default function MobileMenu() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-primary/30 px-4 backdrop-blur-[2px] md:hidden"
+                  className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim px-4 backdrop-blur-[2px] md:hidden"
                   onClick={() => setIsCartPreviewOpen(false)}
                 >
                   <motion.div
@@ -342,13 +342,13 @@ export default function MobileMenu() {
                     }
                     transition={spring.sheet}
                     onClick={(event) => event.stopPropagation()}
-                    className="w-full max-w-[360px] overflow-hidden rounded-[1.75rem] border border-white/50 bg-white/85 shadow-panel backdrop-blur-2xl"
+                    className="w-full max-w-[360px] overflow-hidden rounded-[1.75rem] border border-line-strong bg-panel/90 shadow-panel backdrop-blur-2xl"
                   >
-                    <div className="flex justify-end border-b border-white/30 p-2">
+                    <div className="flex justify-end border-b border-line p-2">
                       <button
                         type="button"
                         onClick={() => setIsCartPreviewOpen(false)}
-                        className="rounded-full p-2 text-gray-tertiary transition-colors hover:bg-white/50 hover:text-gray-primary"
+                        className="rounded-full p-2 text-gray-tertiary transition-colors hover:bg-panel-2 hover:text-gray-primary"
                         aria-label="Close cart preview"
                       >
                         <X className="size-4" aria-hidden="true" />

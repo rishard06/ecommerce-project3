@@ -22,7 +22,7 @@ export default function ProductsLoading() {
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="flex h-96 flex-col rounded-[1.5rem] border border-white/40 bg-white/40 p-4"
+              className="flex h-96 flex-col rounded-[1.5rem] border border-line bg-panel/45 p-4"
             >
               <Skeleton className="mb-4 h-48 w-full rounded-2xl" />
               <Skeleton className="mb-2 h-5 w-3/4 rounded-full" />

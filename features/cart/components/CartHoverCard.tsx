@@ -28,9 +28,9 @@ export function CartHoverCard({ children }: { children: ReactNode }) {
       }
       transition={spring.sheet}
       style={{ transformOrigin: "top right" }}
-      className="absolute right-0 top-full z-50 mt-3 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-[1.75rem] border border-white/55 bg-white/75 p-2 shadow-panel backdrop-blur-2xl"
+      className="absolute right-0 top-full z-50 mt-3 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-[1.75rem] border border-line bg-panel/85 p-2 shadow-panel backdrop-blur-2xl"
     >
-      <div className="overflow-hidden rounded-[1.4rem] border border-white/40 bg-white/80">
+      <div className="overflow-hidden rounded-[1.4rem] bg-panel-2/85">
         {children}
       </div>
     </motion.div>

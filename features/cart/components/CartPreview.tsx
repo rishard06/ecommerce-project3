@@ -14,7 +14,7 @@ export default function CartPreview() {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-5 bg-white/40 p-9 text-center">
+      <div className="flex flex-col items-center gap-5 bg-panel/45 p-9 text-center">
         <div className="flex size-16 items-center justify-center rounded-full bg-accent-500/15">
           <ShoppingBag className="size-7 text-accent-text" aria-hidden="true" />
         </div>

@@ -19,7 +19,7 @@ export function CartPage() {
   if (items.length === 0) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center space-y-6 px-4 text-center">
-        <div className="flex size-20 items-center justify-center rounded-full border border-white/50 bg-white/50 shadow-soft backdrop-blur-xl">
+        <div className="flex size-20 items-center justify-center rounded-full border border-line-strong bg-panel/60 shadow-soft backdrop-blur-xl">
           <ShoppingBag className="size-9 text-gray-tertiary" aria-hidden="true" />
         </div>
         <div className="space-y-1.5">
