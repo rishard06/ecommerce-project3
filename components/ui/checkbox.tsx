@@ -70,7 +70,7 @@ export function Checkbox({
             "pointer-events-none absolute inset-0 rounded-[9px] border transition-colors duration-150",
             filled
               ? "border-transparent bg-accent-500 shadow-soft"
-              : "border-gray-primary/25 bg-white/40 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] backdrop-blur-sm",
+              : "border-gray-primary/25 bg-panel/45 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] backdrop-blur-sm",
           )}
         />
         {/* Glyph: drawn by a spring so rapid toggles reverse mid-stroke. */}

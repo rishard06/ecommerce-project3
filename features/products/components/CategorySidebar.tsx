@@ -35,7 +35,7 @@ export function CategorySidebar({ categories, currentCategory }: CategorySidebar
       "flex w-full items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-200",
       isActive
         ? "bg-action font-semibold text-action-foreground shadow-soft"
-        : "text-gray-secondary hover:bg-white/60 hover:text-gray-primary"
+        : "text-gray-secondary hover:bg-panel-2 hover:text-gray-primary"
     );
 
   return (

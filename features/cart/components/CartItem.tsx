@@ -24,7 +24,7 @@ export function CartItem({ item, onRemove }: CartItemProps) {
       transition={spring.smooth}
       className="group mb-1 flex gap-3 rounded-2xl border border-transparent p-2.5 transition-colors hover:border-gray-primary/10 hover:bg-gray-primary/[0.04]"
     >
-      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-white/50 bg-white/60">
+      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-line-strong bg-panel/65">
         <Image
           src={item.image}
           alt={item.title}

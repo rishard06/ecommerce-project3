@@ -96,7 +96,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
           <img
             src={image}
             alt="Profile image preview"
-            className="mt-2 size-14 rounded-full border border-white/50 object-cover"
+            className="mt-2 size-14 rounded-full border border-line-strong object-cover"
           />
         ) : null}
       </div>

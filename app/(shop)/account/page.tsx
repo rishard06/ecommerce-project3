@@ -167,7 +167,7 @@ async function DashboardContent() {
         </div>
 
         {recentOrders.length === 0 ? (
-          <div className="rounded-2xl border border-white/40 bg-white/30 p-8 text-center">
+          <div className="rounded-2xl border border-line bg-panel/30 p-8 text-center">
             <ShoppingBag
               className="mx-auto mb-3 size-7 text-gray-quaternary"
               aria-hidden="true"

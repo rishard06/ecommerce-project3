@@ -36,7 +36,7 @@ export default function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search products…"
-          className="h-10 w-full rounded-full border-transparent bg-surface-dark/60 pl-10 pr-4 text-sm text-foreground placeholder:text-gray-quaternary transition-colors hover:bg-surface-dark focus-visible:bg-white/70"
+          className="h-10 w-full rounded-full border-transparent bg-surface-dark/60 pl-10 pr-4 text-sm text-foreground placeholder:text-gray-quaternary transition-colors hover:bg-surface-dark focus-visible:bg-panel/80"
         />
       </div>
     </form>

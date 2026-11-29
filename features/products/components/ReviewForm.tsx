@@ -94,7 +94,7 @@ export function ReviewForm({ productSlug }: ReviewFormProps) {
                 className={cn(
                   "size-6",
                   value <= rating
-                    ? "fill-yellow-500 text-yellow-500"
+                    ? "fill-accent-text text-accent-text"
                     : "text-gray-quaternary"
                 )}
                 aria-hidden="true"
@@ -119,7 +119,7 @@ export function ReviewForm({ productSlug }: ReviewFormProps) {
           maxLength={1000}
           required
           placeholder="How does it feel day to day?"
-          className="w-full rounded-2xl border border-gray-primary/15 bg-white/60 px-4 py-3 text-sm text-gray-primary placeholder:text-gray-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full rounded-2xl border border-gray-primary/15 bg-panel/65 px-4 py-3 text-sm text-gray-primary placeholder:text-gray-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
 

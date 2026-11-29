@@ -71,7 +71,7 @@ export default async function AccountSettingsPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/login?next=/account/settings"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-gray-primary/15 bg-white/40 px-6 text-sm font-semibold text-gray-primary transition-colors hover:bg-white/70"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-gray-primary/15 bg-panel/45 px-6 text-sm font-semibold text-gray-primary transition-colors hover:bg-panel-2"
           >
             <KeyRound className="size-4" aria-hidden="true" />
             Change password

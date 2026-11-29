@@ -51,7 +51,7 @@ export default function RegisterForm() {
   };
 
   return (
-    <Card className="glass-component w-full max-w-md border-white/40 p-2 shadow-panel">
+    <Card className="glass-component w-full max-w-md border-line p-2 shadow-panel">
       <CardHeader className="space-y-2 pt-6 text-center">
         <CardTitle className="text-2xl font-semibold tracking-tight text-gray-primary">Create account</CardTitle>
         <CardDescription className="font-medium text-gray-tertiary">Demo only — no real data leaves your browser session.</CardDescription>

@@ -90,7 +90,7 @@ function LoginFormInner() {
       transition={spring.gentle}
       className="w-full max-w-md"
     >
-      <Card className="glass-component border-white/40 p-2 shadow-panel">
+      <Card className="glass-component border-line p-2 shadow-panel">
         <CardHeader className="space-y-3 pt-6 text-center">
           <div className="flex justify-center">
             <Link

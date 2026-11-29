@@ -3,10 +3,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Theme contract: one action colour (lime) for every CTA, blue reserved for
- * focus ring / informational chrome, and body copy that actually clears WCAG
- * AA (4.5:1) in light *and* dark. These assertions read the real token sheet,
- * so a change that only looks right in one theme fails here.
+ * Theme contract: one action colour (lime) for every CTA and the focus ring,
+ * and body copy that actually clears WCAG AA (4.5:1) in light *and* dark.
+ * These assertions read the real token sheet, so a change that only looks
+ * right in one theme fails here.
  */
 
 const ROOT = process.cwd();
@@ -293,16 +293,17 @@ describe("single action colour", () => {
     }
   });
 
-  it("reserves blue for the focus ring instead of CTAs", () => {
+  it("keeps the focus ring on the single lime accent", () => {
     for (const [theme, tokens] of THEMES) {
       const ring = parseColor(tokens["--ring"]);
       const action = parseColor(tokens["--action"]);
 
-      // Blue-dominant ring, non-blue action fill.
-      expect(ring.b).toBeGreaterThan(ring.r);
+      // One accent hue: both the focus ring and the action fill are
+      // green-dominant. Light uses the olive step for contrast, dark the lime.
+      expect(ring.g).toBeGreaterThan(ring.r);
+      expect(ring.g).toBeGreaterThan(ring.b);
+      expect(action.g).toBeGreaterThan(action.r);
       expect(action.b).toBeLessThan(action.r);
-      expect(rgbaToHex(action)).not.toBe(rgbaToHex(ring));
-      expect(ring.b).toBeGreaterThan(action.b);
       expect(theme).toBeTruthy();
     }
   });

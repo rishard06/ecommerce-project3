@@ -171,8 +171,8 @@ export function CheckoutForm({ step, isGuest = false }: CheckoutFormProps) {
   if (!mounted) {
     return (
       <div className="animate-pulse space-y-8">
-        <div className="glass-component h-64 bg-white/10 p-8" />
-        <div className="glass-component h-64 bg-white/10 p-8" />
+        <div className="glass-component h-64 bg-panel/15 p-8" />
+        <div className="glass-component h-64 bg-panel/15 p-8" />
       </div>
     );
   }

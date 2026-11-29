@@ -89,7 +89,7 @@ export default async function CheckoutCancelPage({
             className={`flex size-16 items-center justify-center rounded-full border shadow-soft ${
               paymentConfirmed
                 ? "border-green-600/20 bg-green-500/10"
-                : "border-white/60 bg-white/60"
+                : "border-line-strong bg-panel/65"
             }`}
           >
             <Icon
@@ -108,7 +108,7 @@ export default async function CheckoutCancelPage({
           </p>
         </div>
 
-        <div className="mt-9 rounded-2xl border border-white/50 bg-white/40 p-5 sm:p-6">
+        <div className="mt-9 rounded-2xl border border-line-strong bg-panel/45 p-5 sm:p-6">
           <h2 className="text-sm font-semibold text-gray-secondary">
             Current order status
           </h2>

@@ -108,7 +108,7 @@ export function ProductTabs({ product }: ProductTabsProps) {
                 <span className="text-4xl font-semibold tabular-nums tracking-tight text-gray-primary">
                   {product.rating}
                 </span>
-                <Star className="size-5 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+                <Star className="size-5 fill-accent-text text-accent-text" aria-hidden="true" />
               </div>
               <p className="text-sm text-gray-tertiary">
                 Based on {product.reviewCount.toLocaleString()} reviews. Full

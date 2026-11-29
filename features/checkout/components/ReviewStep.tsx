@@ -95,7 +95,7 @@ export function ReviewStep({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-white/40 bg-white/30 p-5">
+        <div className="rounded-2xl border border-line bg-panel/30 p-5">
           <div className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-primary">
             <MapPin className="size-4 text-accent-text" aria-hidden="true" />
             Ship to
@@ -116,13 +116,13 @@ export function ReviewStep({
             {shipping.country}
           </p>
           {savedAddressName ? (
-            <p className="mt-3 inline-flex rounded-full border border-white/50 bg-white/60 px-3 py-1 text-xs font-semibold text-gray-secondary">
+            <p className="mt-3 inline-flex rounded-full border border-line-strong bg-panel/65 px-3 py-1 text-xs font-semibold text-gray-secondary">
               Saved address: {savedAddressName}
             </p>
           ) : null}
         </div>
 
-        <div className="rounded-2xl border border-white/40 bg-white/30 p-5">
+        <div className="rounded-2xl border border-line bg-panel/30 p-5">
           <div className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-primary">
             <CreditCard className="size-4 text-accent-text" aria-hidden="true" />
             Payment
@@ -137,7 +137,7 @@ export function ReviewStep({
       {isQuoting ? (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-white/50 bg-white/40 p-4 text-sm font-medium text-gray-tertiary"
+          className="flex items-center gap-3 rounded-2xl border border-line-strong bg-panel/45 p-4 text-sm font-medium text-gray-tertiary"
         >
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           Confirming current prices with the catalog…
@@ -216,7 +216,7 @@ export function ReviewStep({
             </div>
           </dl>
 
-          <div className="space-y-2 rounded-2xl border border-white/40 bg-white/30 p-4">
+          <div className="space-y-2 rounded-2xl border border-line bg-panel/30 p-4">
             <form
               className="space-y-2"
               onSubmit={(event) => {
@@ -287,7 +287,7 @@ export function ReviewStep({
             ) : null}
           </div>
 
-          <p className="rounded-xl border border-white/50 bg-white/40 px-4 py-3 text-xs leading-relaxed text-gray-tertiary">
+          <p className="rounded-xl border border-line-strong bg-panel/45 px-4 py-3 text-xs leading-relaxed text-gray-tertiary">
             These totals are quoted from the catalog for this checkout. Stripe
             charges the order snapshot created when you continue.
           </p>
@@ -295,7 +295,7 @@ export function ReviewStep({
       ) : null}
 
       {isGuest ? (
-        <div className="space-y-3 rounded-2xl border border-white/40 bg-white/30 p-4">
+        <div className="space-y-3 rounded-2xl border border-line bg-panel/30 p-4">
           <label
             htmlFor="guest-email-opt-in"
             className="flex cursor-pointer items-start gap-3 text-sm"

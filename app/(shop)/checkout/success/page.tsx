@@ -142,7 +142,7 @@ export default async function CheckoutSuccessPage({
           </p>
         </div>
 
-        <div className="mt-9 rounded-2xl border border-white/50 bg-white/40 p-5 sm:p-6">
+        <div className="mt-9 rounded-2xl border border-line-strong bg-panel/45 p-5 sm:p-6">
           <div className="flex items-center gap-2 text-sm font-semibold text-gray-secondary">
             <ReceiptText className="size-4" aria-hidden="true" />
             <h2>Order summary</h2>

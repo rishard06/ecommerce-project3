@@ -103,7 +103,7 @@ async function OrdersList({ userId }: { userId: string }) {
 
       {orders.length === 0 ? (
         <div className="glass-component flex flex-col items-center justify-center px-6 py-16 text-center">
-          <div className="flex size-20 items-center justify-center rounded-full border border-white/50 bg-white/50 shadow-soft">
+          <div className="flex size-20 items-center justify-center rounded-full border border-line-strong bg-panel/60 shadow-soft">
             <ShoppingBag className="size-9 text-gray-tertiary" aria-hidden="true" />
           </div>
           <h2 className="mt-6 text-2xl font-semibold tracking-tight text-gray-primary">
@@ -129,7 +129,7 @@ async function OrdersList({ userId }: { userId: string }) {
                 className="group glass-component flex flex-col gap-4 p-5 transition-[box-shadow,transform] duration-200 ease-out-quart hover:-translate-y-0.5 hover:shadow-lift sm:flex-row sm:items-center sm:justify-between sm:p-6"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/60">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel/65">
                     <Package
                       className="size-5 text-gray-tertiary"
                       aria-hidden="true"

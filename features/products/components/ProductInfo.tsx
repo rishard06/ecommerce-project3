@@ -80,11 +80,11 @@ export function ProductInfo({ product }: ProductInfoProps) {
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
         stars.push(
-          <Star key={i} className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+          <Star key={i} className="size-4 fill-accent-text text-accent-text" aria-hidden="true" />
         );
       } else if (i === fullStars && hasHalfStar) {
         stars.push(
-          <StarHalf key={i} className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+          <StarHalf key={i} className="size-4 fill-accent-text text-accent-text" aria-hidden="true" />
         );
       } else {
         stars.push(
@@ -207,7 +207,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
             "size-14 rounded-2xl border-gray-primary/15 p-0 transition-colors",
             favorited
               ? "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15"
-              : "bg-white/50 text-gray-secondary hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
+              : "bg-panel/60 text-gray-secondary hover:border-destructive/40 hover:bg-destructive/5 hover:text-destructive"
           )}
           onClick={handleFavorite}
           aria-pressed={favorited}

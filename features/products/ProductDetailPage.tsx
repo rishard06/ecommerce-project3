@@ -24,13 +24,13 @@ export async function ProductDetailPage({ product, relatedProducts }: ProductDet
         aria-label="Breadcrumb"
         className="mb-6 flex flex-wrap items-center gap-2 text-sm font-medium text-gray-tertiary md:mb-8"
       >
-        <Link href="/" className="rounded transition-colors hover:text-primary">
+        <Link href="/" className="rounded transition-colors hover:text-accent-text">
           Home
         </Link>
         <ChevronRight className="size-4 text-gray-quaternary" aria-hidden="true" />
         <Link
           href={`/products?category=${product.category}&skip=0`}
-          className="rounded capitalize transition-colors hover:text-primary"
+          className="rounded capitalize transition-colors hover:text-accent-text"
         >
           {product.categoryName}
         </Link>

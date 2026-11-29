@@ -60,7 +60,7 @@ export function ReviewList({ reviews }: ReviewListProps) {
                     className={cn(
                       "size-3.5",
                       index < review.rating
-                        ? "fill-yellow-500 text-yellow-500"
+                        ? "fill-accent-text text-accent-text"
                         : "text-gray-quaternary"
                     )}
                     aria-hidden="true"

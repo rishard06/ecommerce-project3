@@ -90,7 +90,7 @@ export function CheckoutSummary() {
         <ul className="custom-scrollbar mb-6 max-h-[360px] space-y-3 overflow-y-auto pr-1">
           {items.map((item) => (
             <li key={item.variantId} className="flex items-start gap-3">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-white/50 bg-white/60 p-1.5">
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-panel/65 p-1.5">
                 <Image
                   src={item.image}
                   alt=""
@@ -140,7 +140,7 @@ export function CheckoutSummary() {
           </div>
         </dl>
 
-        <p className="mt-4 rounded-xl border border-white/50 bg-white/40 px-4 py-3 text-xs leading-relaxed text-gray-tertiary">
+        <p className="mt-4 rounded-xl border border-line-strong bg-panel/45 px-4 py-3 text-xs leading-relaxed text-gray-tertiary">
           This total is an estimate. The review step re-quotes your cart from
           the catalog and Stripe charges that server-quoted total.
         </p>

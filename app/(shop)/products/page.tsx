@@ -154,7 +154,7 @@ export default async function ProductsPage({
             {hasPrevious ? (
               <Link
                 href={buildHref(skip - limit)}
-                className="flex items-center gap-1.5 rounded-full bg-white/70 px-5 py-2.5 text-sm font-semibold text-gray-secondary shadow-soft transition-colors hover:bg-white hover:text-gray-primary"
+                className="flex items-center gap-1.5 rounded-full bg-panel/85 px-5 py-2.5 text-sm font-semibold text-gray-secondary shadow-soft transition-colors hover:bg-panel-2 hover:text-gray-primary"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
                 Previous
@@ -176,7 +176,7 @@ export default async function ProductsPage({
             {hasNext ? (
               <Link
                 href={buildHref(skip + limit, nextCursor)}
-                className="flex items-center gap-1.5 rounded-full bg-white/70 px-5 py-2.5 text-sm font-semibold text-gray-secondary shadow-soft transition-colors hover:bg-white hover:text-gray-primary"
+                className="flex items-center gap-1.5 rounded-full bg-panel/85 px-5 py-2.5 text-sm font-semibold text-gray-secondary shadow-soft transition-colors hover:bg-panel-2 hover:text-gray-primary"
               >
                 Next
                 <ChevronRight className="size-4" aria-hidden="true" />

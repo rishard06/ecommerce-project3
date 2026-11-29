@@ -33,7 +33,7 @@ export function CartPageItem({ item }: CartPageItemProps) {
         onCheckedChange={() => toggleSelected(item.variantId)}
         aria-label={`Select ${item.title} for checkout`}
       />
-      <div className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/50 bg-white/60">
+      <div className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line-strong bg-panel/65">
         <Image
           src={item.image}
           alt={item.title}
@@ -55,11 +55,11 @@ export function CartPageItem({ item }: CartPageItemProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center rounded-full border border-gray-primary/10 bg-white/50 p-0.5">
+          <div className="flex items-center rounded-full border border-gray-primary/10 bg-panel/60 p-0.5">
             <Button
               variant="ghost"
               size="icon"
-              className="size-9 rounded-full text-gray-secondary hover:bg-white/80"
+              className="size-9 rounded-full text-gray-secondary hover:bg-panel-2"
               onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
               aria-label={`Decrease quantity of ${item.title}`}
             >
@@ -74,7 +74,7 @@ export function CartPageItem({ item }: CartPageItemProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="size-9 rounded-full text-gray-secondary hover:bg-white/80"
+              className="size-9 rounded-full text-gray-secondary hover:bg-panel-2"
               onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
               aria-label={`Increase quantity of ${item.title}`}
             >

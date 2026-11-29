@@ -57,7 +57,7 @@ export function InvoiceDownloadButton({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2 rounded-full border border-gray-primary/15 bg-white/60 px-4 py-2 text-sm font-semibold text-gray-primary transition-colors hover:bg-white/80 print:hidden"
+      className="inline-flex items-center gap-2 rounded-full border border-gray-primary/15 bg-panel/65 px-4 py-2 text-sm font-semibold text-gray-primary transition-colors hover:bg-panel-2 print:hidden"
     >
       <Download className="size-4 text-gray-tertiary" aria-hidden="true" />
       Download invoice

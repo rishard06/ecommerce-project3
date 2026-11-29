@@ -125,7 +125,7 @@ export default function Testimonies({ tile = false }: { tile?: boolean }) {
                 <div
                   role="img"
                   aria-label={`Portrait of ${testimonial.name}`}
-                  className={`mx-auto mb-4 flex size-20 items-center justify-center rounded-full text-xl font-semibold tracking-wide ring-1 ring-white/60 ${testimonial.avatarClassName}`}
+                  className={`mx-auto mb-4 flex size-20 items-center justify-center rounded-full text-xl font-semibold tracking-wide ring-1 ring-line-strong ${testimonial.avatarClassName}`}
                 >
                   <span aria-hidden="true">{initialsFor(testimonial.name)}</span>
                 </div>

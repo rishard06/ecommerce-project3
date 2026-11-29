@@ -28,7 +28,7 @@ export default function UserAction() {
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full border border-white/40 bg-surface-light text-gray-secondary hover:bg-white/60"
+          className="rounded-full border border-line bg-surface-light text-gray-secondary hover:bg-panel-2"
           aria-label={session?.user ? "Account menu" : "Sign in"}
         >
           {session?.user?.image ? (

@@ -48,7 +48,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
                   "group relative aspect-square overflow-hidden rounded-2xl border transition-[border-color,box-shadow,transform] duration-200 ease-out-quart",
                   isSelected
                     ? "border-accent-600 shadow-soft ring-2 ring-accent-500/20"
-                    : "border-white/50 hover:border-accent-500/60 hover:shadow-soft"
+                    : "border-line-strong hover:border-accent-500/60 hover:shadow-soft"
                 )}
               >
                 <Image

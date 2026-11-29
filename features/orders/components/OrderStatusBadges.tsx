@@ -27,7 +27,7 @@ const toneStyles: Record<Tone, { pill: string; dot: string }> = {
     dot: "bg-red-500",
   },
   neutral: {
-    pill: "border-white/60 bg-white/50 text-gray-secondary",
+    pill: "border-line-strong bg-panel/60 text-gray-secondary",
     dot: "bg-gray-quaternary",
   },
   info: {

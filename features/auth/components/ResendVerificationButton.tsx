@@ -39,7 +39,7 @@ export function ResendVerificationButton({
             setDone(true);
           }
         }}
-        className="inline-flex h-9 items-center rounded-full border border-gray-primary/15 bg-white/40 px-4 text-sm font-semibold text-gray-primary transition-colors hover:bg-white/70 disabled:opacity-60"
+        className="inline-flex h-9 items-center rounded-full border border-gray-primary/15 bg-panel/45 px-4 text-sm font-semibold text-gray-primary transition-colors hover:bg-panel-2 disabled:opacity-60"
       >
         {sending ? "Sending…" : "Resend verification email"}
       </button>

@@ -55,9 +55,9 @@ export default async function CheckoutPage({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-full border border-white/50 bg-white/50 px-4 py-2 shadow-soft backdrop-blur-xl">
+        <div className="flex items-center gap-2.5 rounded-full border border-line-strong bg-panel/60 px-4 py-2 shadow-soft backdrop-blur-xl">
           <div className="rounded-full bg-green-600 p-1">
-            <ShieldCheck className="size-4 text-white" aria-hidden="true" />
+            <ShieldCheck className="size-4 text-accent-text" aria-hidden="true" />
           </div>
           <span className="text-sm font-semibold text-gray-primary">
             Encrypted &amp; secure
