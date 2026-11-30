@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
-import { PrismaClient } from "@/app/generated/prisma";
+import { createTestPrismaClient } from "@/lib/prisma-test-client";
 
 /**
  * End-to-end proof against the disposable test database: LIKE wildcards in
@@ -33,9 +33,9 @@ function loadTestDatabaseUrl(): string {
 const testDatabaseUrl = loadTestDatabaseUrl();
 process.env.DATABASE_URL = testDatabaseUrl;
 
-const testPrisma = new PrismaClient({
-  datasourceUrl: `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
-});
+const testPrisma = createTestPrismaClient(
+  `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
+);
 
 const TEST_DATABASE_LOCK_KEY = 728674001;
 

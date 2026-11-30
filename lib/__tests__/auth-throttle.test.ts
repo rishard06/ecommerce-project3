@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { PrismaClient } from "@/app/generated/prisma";
+import { createTestPrismaClient } from "@/lib/prisma-test-client";
 
 /**
  * Ticket #10 — brute-force protection for Better Auth credential endpoints.
@@ -42,7 +42,7 @@ const testDatabaseUrl = loadTestDatabaseUrl();
 // module (and therefore `lib/prisma`) is imported below.
 process.env.DATABASE_URL = testDatabaseUrl;
 
-const testPrisma = new PrismaClient({ datasourceUrl: testDatabaseUrl });
+const testPrisma = createTestPrismaClient(testDatabaseUrl);
 
 const { auth, authRateLimit } = await import("@/lib/auth");
 

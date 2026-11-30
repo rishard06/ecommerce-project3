@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { PrismaClient } from "@/app/generated/prisma";
+import type { PrismaClient } from "@/app/generated/prisma";
+import { createTestPrismaClient } from "@/lib/prisma-test-client";
 
 const migrationSql = readFileSync(
   fileURLToPath(new URL("./migration.sql", import.meta.url)),
@@ -88,7 +89,7 @@ describe.skipIf(!testDatabaseUrl)(
     it("converts existing SHIPPED orders to PAID", async () => {
       if (!testDatabaseUrl) throw new Error("DATABASE_URL_TEST is not set");
 
-      prisma ??= new PrismaClient({ datasourceUrl: testDatabaseUrl });
+      prisma ??= createTestPrismaClient(testDatabaseUrl);
       const schema = `migration_test_${Date.now()}_${Math.random()
         .toString(36)
         .slice(2, 8)}`;

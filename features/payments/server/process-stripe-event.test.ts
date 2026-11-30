@@ -8,7 +8,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { PrismaClient } from "@/app/generated/prisma";
+import { createTestPrismaClient } from "@/lib/prisma-test-client";
 import type Stripe from "stripe";
 import { sendOrderConfirmation } from "@/lib/email/send-order-confirmation";
 
@@ -51,13 +51,13 @@ process.env.DATABASE_URL = testDatabaseUrl;
 // PostgreSQL advisory lock used by the checkout suite. A single pooled
 // connection guarantees the session holding the lock stays alive until
 // `afterAll`.
-const testPrisma = new PrismaClient({
-  datasourceUrl: `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
-});
+const testPrisma = createTestPrismaClient(
+  `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
+);
 
 // A separate pooled client lets the race regression open two real concurrent
 // transactions instead of serializing them through the lock-holding client.
-const racePrisma = new PrismaClient({ datasourceUrl: testDatabaseUrl });
+const racePrisma = createTestPrismaClient(testDatabaseUrl, 5);
 
 const TEST_DATABASE_LOCK_KEY = 728674001;
 

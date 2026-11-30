@@ -27,7 +27,7 @@ vi.mock("@/features/payments/server/stripe-client", () => ({
   }),
 }));
 
-import { PrismaClient } from "@/app/generated/prisma";
+import { createTestPrismaClient } from "@/lib/prisma-test-client";
 
 /**
  * Loads the disposable test database URL. Tests must never fall back to the
@@ -63,9 +63,9 @@ process.env.DATABASE_URL = testDatabaseUrl;
 // Test files share one disposable database, so serialize them with a
 // PostgreSQL advisory lock. A single pooled connection guarantees the session
 // holding the lock stays alive until `afterAll`.
-const testPrisma = new PrismaClient({
-  datasourceUrl: `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
-});
+const testPrisma = createTestPrismaClient(
+  `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
+);
 
 const TEST_DATABASE_LOCK_KEY = 728674001;
 

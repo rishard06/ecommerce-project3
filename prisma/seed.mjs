@@ -9,9 +9,12 @@
  */
 import { importDummyCatalog } from "../features/catalog/server/import-dummy-json.ts";
 import generatedClient from "../app/generated/prisma/index.js";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 const { PrismaClient } = generatedClient;
-const prisma = new PrismaClient();
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 const DUMMYJSON_CATEGORIES_URL = "https://dummyjson.com/products/categories";
 const DUMMYJSON_PRODUCTS_URL = "https://dummyjson.com/products?limit=0";
