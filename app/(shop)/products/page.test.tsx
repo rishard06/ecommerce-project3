@@ -189,7 +189,7 @@ describe("featured row", () => {
     await renderPage();
 
     expect(rowHeading()).not.toBeNull();
-    expect(mocks.getFeatureProducts).toHaveBeenCalledWith(4);
+    expect(mocks.getFeatureProducts).toHaveBeenCalledWith(8);
     // The card keeps the Popular badge flag and links to the detail page.
     expect(
       screen.getByRole("link", { name: "featured-1 (popular)" }).getAttribute("href"),
@@ -233,7 +233,7 @@ describe("featured row", () => {
     await renderPage({ skip: "20" });
 
     expect(rowHeading()).not.toBeNull();
-    expect(mocks.getFeatureProducts).toHaveBeenCalledWith(4);
+    expect(mocks.getFeatureProducts).toHaveBeenCalledWith(8);
   });
 
   it("renders nothing when the catalog has no rated products", async () => {

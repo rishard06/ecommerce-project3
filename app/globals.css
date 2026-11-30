@@ -38,6 +38,9 @@
   /* Dimming layer behind sheets and menus. Never the ink colour: the
      near-white foreground would paint a haze instead of darkening. */
   --scrim: rgba(4, 10, 8, 0.6);
+  /* The products quick-view needs a deeper scrim than sheets: 70% keeps the
+     page legible-as-context while the modal owns focus. */
+  --scrim-strong: rgba(4, 10, 8, 0.72);
 
   /* ---- Mesh backdrop --------------------------------------------------- */
   /* Decorative stops for the WebGL shader. Plain values here (not
@@ -145,6 +148,7 @@
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.16);
   --scrim: rgba(4, 10, 8, 0.6);
+  --scrim-strong: rgba(4, 10, 8, 0.72);
 
   --mesh-deep: #12402f;
   --mesh-mid: #2f6b52;
@@ -611,6 +615,30 @@
   }
 
   /*
+   * Cream specimen ticker for the products masthead. The band is the one
+   * large paper surface above the fold, so ink (not lime) carries the copy.
+   * Declared after `.ticker` so the paper background wins the cascade.
+   */
+  .ticker.ticker-specimen {
+    background: var(--specimen);
+    border-block-color: color-mix(in oklab, var(--action-foreground) 14%, transparent);
+    color: var(--action-foreground);
+  }
+
+  .ticker-specimen .ticker-track {
+    color: var(--action-foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.625rem;
+    font-weight: 650;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .ticker-specimen .ticker-mark {
+    color: color-mix(in oklab, var(--action-foreground) 46%, transparent);
+  }
+
+  /*
    * The only place ambient motion exists. Transform/opacity are the sole
    * animated properties, so every loop stays on the compositor.
    */
@@ -693,6 +721,22 @@
   }
 
   /*
+   * Compact opaque hero for interior mastheads (products). Same wash + mesh
+   * as `.hero` but content-height, so the ticker below stays in normal flow
+   * and the masthead never forces a full viewport.
+   */
+  .hero-compact {
+    position: relative;
+    overflow: clip;
+    background-color: var(--background);
+    background-image: radial-gradient(
+      120% 90% at 50% -10%,
+      var(--hero-glow) 0%,
+      var(--background) 58%
+    );
+  }
+
+  /*
    * Display face for the hero headline. 8.1 / 3.5 = 2.31x, inside the 2.5x
    * legibility bound. `em` carries the lime emphasis; `.display-outline`
    * keeps the second line as a stroked word, matching the mockup.
@@ -713,6 +757,99 @@
   .display-outline {
     color: transparent;
     -webkit-text-stroke: 1.5px color-mix(in oklab, var(--foreground) 55%, transparent);
+  }
+
+  /*
+   * Products masthead second line (V1): a lime outline, never a lime fill.
+   * Solid lime is the fallback where text-stroke is unavailable. Under
+   * forced colors the outline is replaced by a CanvasText fill (see the
+   * unlayered block below) so the word survives.
+   */
+  .masthead-outline {
+    color: transparent;
+    -webkit-text-stroke: clamp(1px, 0.11vw, 1.75px) var(--accent-text);
+    text-stroke: clamp(1px, 0.11vw, 1.75px) var(--accent-text);
+  }
+
+  @supports not ((-webkit-text-stroke: 1px currentColor) or (text-stroke: 1px currentColor)) {
+    .masthead-outline {
+      color: var(--accent-text);
+    }
+  }
+
+  /*
+   * Staggered editorial reveal (V1 `--i * 80ms`). The list wrapper owns the
+   * index; the card keeps its own spring so the two never fight. Reduced
+   * motion is neutralised in the unlayered block at the end of the file.
+   */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .reveal {
+    animation: rise 0.72s var(--ease-out-quart) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  /*
+   * Horizontal filter rail: fade the trailing 48px at every breakpoint so
+   * the next chip visibly peeks (Law of Closure) without a scrollbar. The
+   * mask is a structural alpha ramp, not a theme colour.
+   */
+  .rail-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(100% - 48px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 0,
+      #000 calc(100% - 48px),
+      transparent 100%
+    );
+  }
+
+  /*
+   * Native quick-view dialog (V1). The browser owns focus trapping, Esc and
+   * light dismiss; this layer only paints the material and the 70% scrim.
+   */
+  .catalogue-qv {
+    border: 1px solid var(--line-strong);
+    border-radius: 1.25rem;
+    background: var(--panel);
+    color: var(--foreground);
+  }
+
+  .catalogue-qv::backdrop {
+    background: var(--scrim-strong);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  @keyframes qv-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .catalogue-qv[open] {
+      animation: qv-in 0.3s var(--ease-out-quart) both;
+    }
   }
 
   /*
@@ -807,8 +944,32 @@
 @media (forced-colors: active) {
   [data-tile],
   .glass-component,
-  .glass-control {
+  .glass-control,
+  .catalogue-card,
+  .catalogue-note,
+  .catalogue-chip,
+  .catalogue-qv {
     border: 1px solid CanvasText;
+  }
+
+  .catalogue-chip[aria-current="page"] {
+    border-color: Highlight;
+    background: Canvas;
+    color: CanvasText;
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .masthead-outline {
+    color: CanvasText;
+    -webkit-text-stroke: 0;
+    text-stroke: 0;
+  }
+
+  .catalogue-qv::backdrop {
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   [data-slot="button"],
@@ -850,5 +1011,11 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse {
     animation: none;
+  }
+
+  .reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }
