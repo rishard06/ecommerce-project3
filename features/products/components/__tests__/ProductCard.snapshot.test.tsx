@@ -99,11 +99,32 @@ function normalize(html: string): string {
 
 describe("ProductCard snapshot", () => {
   it("matches the default rendered output", () => {
-    const { container, getByText } = render(<ProductCard {...PRODUCT} />);
+    const { container, getAllByText } = render(<ProductCard {...PRODUCT} />);
     const html = normalize(container.innerHTML);
 
     expect(html).toContain(PRODUCT.title);
-    expect(getByText("$68.00")).toBeTruthy();
+    // The price appears in the card footer and in the quick-view dialog.
+    expect(getAllByText("$68.00")).toHaveLength(2);
+
+    expect(html).toMatchSnapshot();
+  });
+
+  it("matches the gallery hero output", () => {
+    const { container } = render(
+      <ProductCard
+        {...PRODUCT}
+        categoryName="Textiles"
+        index={1}
+        emphasis="hero"
+        layout="horizontal"
+        preload
+      />,
+    );
+
+    const html = normalize(container.innerHTML);
+    expect(html).toContain("Textiles — No. 01");
+    expect(html).toContain("lg:grid-cols-[1.1fr_0.9fr]");
+    expect(html).toContain('fetchpriority="high"');
 
     expect(html).toMatchSnapshot();
   });

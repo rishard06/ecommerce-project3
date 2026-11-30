@@ -95,17 +95,20 @@ describe("ProductCard tactile feedback", () => {
     const { container } = renderCard();
     const props = cardMotionProps();
 
-    expect(props.whileHover).toEqual({ y: -2 });
-    expect(props.whileTap).toEqual({ scale: 0.98 });
+    // V1 gallery: a 4px lift and a 0.975 press, both owned by motion so the
+    // interruptible spring can take over mid-gesture.
+    expect(props.whileHover).toEqual({ y: -4 });
+    expect(props.whileTap).toEqual({ scale: 0.975 });
     expect(props.transition).toBe(spring.smooth);
 
-    // CSS hover polish stays, but transform lift now lives in motion so the
-    // two never fight over the transform property.
-    expect(props.className).toContain("transition-shadow");
+    // Border/shadow are CSS-only polish; the transform never doubles up.
+    expect(props.className).toContain("transition-[border-color,box-shadow]");
+    expect(props.className).toContain("catalogue-card");
     expect(props.className).not.toContain("hover:-translate-y-0.5");
 
     const image = container.querySelector("img");
-    expect(image?.className).toContain("group-hover:scale-[1.03]");
+    expect(image?.className).toContain("group-hover:scale-[1.035]");
+    expect(image?.className).toContain("aspect-[4/3]");
   });
 
   it("renders the card static under prefers-reduced-motion", () => {
@@ -119,10 +122,10 @@ describe("ProductCard tactile feedback", () => {
     expect(props.transition).toBeUndefined();
 
     // CSS transitions/transforms are gated too, so hover produces no movement.
-    expect(props.className).not.toContain("transition-shadow");
+    expect(props.className).not.toContain("transition-[border-color,box-shadow]");
     const image = container.querySelector("img");
-    expect(image?.className).not.toContain("group-hover:scale-[1.03]");
-    expect(image?.className).not.toContain("transition-transform");
+    expect(image?.className).not.toContain("group-hover:scale-[1.035]");
+    expect(image?.className).not.toContain("transition-[transform,filter]");
 
     // The content still renders and stays interactive.
     const overlay = getByRole("link", { name: `View ${PRODUCT.title}` });
@@ -135,13 +138,39 @@ describe("ProductCard tactile feedback", () => {
   });
 });
 
+describe("ProductCard gallery layout", () => {
+  it("splits the hero into media and copy at lg", () => {
+    const { container } = render(
+      <ProductCard {...PRODUCT} emphasis="hero" layout="horizontal" />,
+    );
+
+    expect(cardMotionProps().className).toContain(
+      "lg:grid-cols-[1.1fr_0.9fr]",
+    );
+
+    const image = container.querySelector("img");
+    expect(image?.className).toContain("aspect-[4/3]");
+    expect(image?.className).toContain("lg:size-full");
+  });
+});
+
 describe("ProductCard action colour", () => {
-  it("fills the add-to-cart CTA with the single action token", () => {
+  it("keeps the default add-to-cart control outlined, not lime", () => {
     const { getByRole } = renderCard();
     const cta = getByRole("button", { name: `Add ${PRODUCT.title} to cart` });
 
-    // One action colour everywhere: lime fill, ink label that stays ink in
-    // dark mode instead of flipping to the light body colour.
+    // Craft law: no more than three lime elements per viewport. Only the
+    // hero card spends the accent on its CTA; every other card is outlined.
+    expect(cta.className).toContain("border-line-strong");
+    expect(cta.className).not.toContain("bg-action");
+  });
+
+  it("fills the hero CTA with the single action token", () => {
+    const { getByRole } = render(
+      <ProductCard {...PRODUCT} emphasis="hero" />,
+    );
+    const cta = getByRole("button", { name: `Add ${PRODUCT.title} to cart` });
+
     expect(cta.className).toContain("bg-action");
     expect(cta.className).toContain("text-action-foreground");
     expect(cta.className).not.toContain("bg-accent-500");
@@ -149,12 +178,36 @@ describe("ProductCard action colour", () => {
   });
 });
 
+describe("ProductCard quick view", () => {
+  it("opens a native dialog from a 44px labelled trigger", () => {
+    const { getByRole, container } = renderCard();
+
+    const trigger = getByRole("button", {
+      name: `Quick view: ${PRODUCT.title}`,
+    });
+    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(trigger.className).toContain("size-11");
+
+    const dialog = container.querySelector("dialog");
+    expect(dialog).not.toBeNull();
+    expect(dialog!.getAttribute("aria-label")).toBe(
+      `${PRODUCT.title} — quick view`,
+    );
+    expect(dialog!.className).toContain("catalogue-qv");
+  });
+});
+
 describe("ProductCard prices", () => {
-  it("renders the price with tabular figures", () => {
-    const { getByText } = renderCard();
+  it("renders every price with tabular figures", () => {
+    const { getAllByText } = renderCard();
 
     // Tabular figures keep prices from jittering as digits change and align
-    // price columns across cards.
-    expect(getByText("$68.00").className).toContain("tabular-nums");
+    // price columns across cards. The footer and quick-view dialog both show
+    // the same price and must both use them.
+    const prices = getAllByText("$68.00");
+    expect(prices.length).toBeGreaterThan(0);
+    for (const price of prices) {
+      expect(price.className).toContain("tabular-nums");
+    }
   });
 });
