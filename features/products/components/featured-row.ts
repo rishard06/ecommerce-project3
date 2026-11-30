@@ -8,7 +8,7 @@
 import type { SearchSort } from "@/features/products/search";
 
 /** Highest-rated products requested for the row above the grid. */
-export const FEATURED_ROW_LIMIT = 4;
+export const FEATURED_ROW_LIMIT = 8;
 
 /** The resolved listing parameters the products page is about to apply. */
 export interface FeaturedRowContext {
