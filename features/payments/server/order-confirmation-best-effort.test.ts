@@ -7,7 +7,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { PrismaClient } from "@/app/generated/prisma";
+import { createTestPrismaClient } from "@/lib/prisma-test-client";
 import type Stripe from "stripe";
 
 /**
@@ -51,9 +51,9 @@ function loadTestDatabaseUrl(): string {
 const testDatabaseUrl = loadTestDatabaseUrl();
 process.env.DATABASE_URL = testDatabaseUrl;
 
-const testPrisma = new PrismaClient({
-  datasourceUrl: `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
-});
+const testPrisma = createTestPrismaClient(
+  `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
+);
 
 const TEST_DATABASE_LOCK_KEY = 728674001;
 

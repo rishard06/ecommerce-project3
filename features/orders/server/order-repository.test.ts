@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { PrismaClient } from "@/app/generated/prisma";
+import { createTestPrismaClient } from "@/lib/prisma-test-client";
 import {
   createOrderRecord,
   createPaymentRecord,
@@ -35,9 +35,9 @@ function loadTestDatabaseUrl(): string {
 
 const testDatabaseUrl = loadTestDatabaseUrl();
 // One pooled connection keeps the advisory-lock session alive for the suite.
-const testPrisma = new PrismaClient({
-  datasourceUrl: `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
-});
+const testPrisma = createTestPrismaClient(
+  `${testDatabaseUrl}${testDatabaseUrl.includes("?") ? "&" : "?"}connection_limit=1`,
+);
 
 const TEST_DATABASE_LOCK_KEY = 728674001;
 
