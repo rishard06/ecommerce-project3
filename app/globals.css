@@ -917,6 +917,69 @@
       );
   }
 
+  /*
+   * Atelier catalogue chrome. Additive: each utility is consumed by the
+   * products masthead, rail, grid, cards, and sort row.
+   */
+  .catalogue-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.35vw, 1.125rem);
+  }
+
+  /* Sticky rail sits directly under the pulled-up nav pill. */
+  .catalogue-rail {
+    position: sticky;
+    top: var(--nav-h);
+    align-self: start;
+  }
+
+  /*
+   * Masthead-only paper texture: a static dot field, never a fixed grain over
+   * the page. Scope it by adding the class to the masthead element alone.
+   */
+  .masthead-texture {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+      transparent 1.5px
+    );
+    background-size: 22px 22px;
+  }
+
+  /*
+   * Sort row: the wrap behaviour lives on the nav utility, not on arbitrary
+   * child variants. A single line scrolls on mobile, then wraps from md.
+   */
+  .catalogue-sort ul {
+    flex-wrap: nowrap;
+  }
+
+  @media (min-width: 768px) {
+    .catalogue-sort ul {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .catalogue-card {
+      transition:
+        transform 220ms var(--ease-out-quart),
+        box-shadow 220ms var(--ease-out-quart);
+    }
+
+    .catalogue-card img {
+      transition: transform 300ms var(--ease-out-quart);
+    }
+
+    .catalogue-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .catalogue-card:hover img {
+      transform: scale(1.035);
+    }
+  }
+
   @media (max-width: 980px) {
     .bento {
       grid-template-columns: repeat(2, 1fr);
@@ -1016,6 +1079,16 @@
   .reveal {
     animation: none;
     opacity: 1;
+    transform: none;
+  }
+
+  .catalogue-card,
+  .catalogue-card img {
+    transition: none;
+  }
+
+  .catalogue-card:hover,
+  .catalogue-card:hover img {
     transform: none;
   }
 }

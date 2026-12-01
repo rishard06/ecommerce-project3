@@ -18,7 +18,7 @@ interface SortControlProps {
  */
 export function SortControl({ currentCategory, currentQuery, currentSort = "relevance" }: SortControlProps) {
   return (
-    <nav aria-label="Sort products">
+    <nav aria-label="Sort products" className="catalogue-sort">
       <ul className="flex flex-wrap gap-2">
         {SORT_OPTIONS.map(({ value, label }) => {
           const isActive = value === currentSort;
