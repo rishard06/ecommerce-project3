@@ -17,6 +17,11 @@ import {
 } from "@/features/products/search";
 import { CategorySidebar } from "@/features/products/components/CategorySidebar";
 import FeaturedProductsRow from "@/features/products/components/FeaturedProductsRow";
+import { SortControl } from "@/features/products/components/SortControl";
+import {
+  FIELD_NOTE_SORTED_SPAN,
+  getGallerySpan,
+} from "@/features/products/components/gallery-layout";
 import {
   FEATURED_ROW_LIMIT,
   shouldShowFeaturedRow,
@@ -51,6 +56,11 @@ export default async function ProductsPage({
   const currentCategory = params.category;
   const q = params.q?.trim() || undefined;
   const sort = isSearchSort(params.sort) ? params.sort : undefined;
+  // A sort is always the editorial "equal billing" view: every card is a
+  // standard 4-col tile and the field note becomes a full-width band.
+  const sortedView = sort !== undefined;
+  // Category or search filtering without a sort suppresses the field note.
+  const filteredView = Boolean(currentCategory || q);
   const requestedSkip = Number.parseInt(params.skip ?? "0", 10);
   // A malformed skip must not produce NaN hrefs; paging falls back to page 1.
   const skip = Number.isFinite(requestedSkip) ? Math.max(0, requestedSkip) : 0;
@@ -109,17 +119,26 @@ export default async function ProductsPage({
         : undefined;
 
     const categoryName = currentCategory?.replace(/-/g, " ");
-    const heroSpan =
-      products.length === 1
-        ? "md:col-span-12 lg:col-span-12"
-        : "md:col-span-12 lg:col-span-7";
 
-    // Cream specimen panel: the 8-column counterweight in the V1 rhythm
-    // (7/5, 4/4/4, then 4 + 8). It sits after the sixth object so the
-    // editorial break stays near the top; shorter pages put it last.
-    const fieldNotes = showFeatured ? (
+    // Field-note span: a sorted view owns a full-width band at the end; a
+    // six-plus browse closes its row after the sixth card; a short page fills
+    // the leftover row (md halves for n=2/4, full rows otherwise).
+    const fieldNoteSpan = sortedView
+      ? FIELD_NOTE_SORTED_SPAN
+      : products.length >= 6
+        ? "md:col-span-6 lg:col-span-8"
+        : products.length === 2 || products.length === 4
+          ? "md:col-span-6 lg:col-span-12"
+          : "md:col-span-12 lg:col-span-12";
+
+    // The cream specimen panel is decoupled from the featured rail. Precedence
+    // (R4): an active sort wins and renders the band last; a category/search
+    // filter without a sort hides it; the plain browse keeps it after the
+    // sixth object (or last on a short page).
+    const showFieldNote = sortedView || (!filteredView && products.length > 0);
+    const fieldNotes = showFieldNote ? (
       <li
-        className="reveal min-w-0 md:col-span-6 lg:col-span-8"
+        className={cn("reveal min-w-0", fieldNoteSpan)}
         style={{ "--i": 7 } as React.CSSProperties}
       >
         <aside
@@ -251,14 +270,37 @@ export default async function ProductsPage({
         <Ticker items={TICKER_ITEMS} />
         <p className="sr-only">Small batch. Repairable. Carbon-neutral.</p>
 
-        {/* Zone 3 — edit header, filter rail, asymmetric 12-column gallery. */}
+        {/* Zone 3 — sticky filter bar: real category links + server sort. */}
+        <div className="sticky top-[var(--nav-h)] z-30 border-y border-line bg-background/90 backdrop-blur-md">
+          <div className="shell flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+            <div
+              role="search"
+              aria-label="Filter objects by category"
+              className="order-2 w-full min-w-0 flex-1 [&>nav]:mt-0 [&>nav]:mb-0 md:order-1 md:w-auto"
+            >
+              <CategorySidebar
+                categories={categories}
+                currentCategory={currentCategory}
+              />
+            </div>
+            <div className="no-scrollbar order-1 w-full min-w-0 overflow-x-auto [&_ul]:flex-nowrap md:order-2 md:w-auto md:overflow-visible md:[&_ul]:flex-wrap">
+              <SortControl
+                currentCategory={currentCategory}
+                currentQuery={q}
+                currentSort={sort ?? "relevance"}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Zone 4 — edit header, asymmetric 12-column gallery. */}
         <section
           id="catalogue"
           aria-labelledby="products-edit-title"
           tabIndex={-1}
-          className="shell mt-8 scroll-mt-28 pb-20 md:mt-10 md:pb-28"
+          className="shell mt-8 scroll-mt-[calc(var(--nav-h)+6rem)] pb-20 md:mt-10 md:pb-28"
         >
-          <div className="grid items-end gap-4 border-t border-line-strong pt-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8 md:pt-10">
+          <div className="grid items-end gap-4 pt-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8 md:pt-10">
             <div>
               <p className="text-[0.6875rem] font-medium tracking-[0.18em] text-gray-tertiary uppercase">
                 Objects — the edit
@@ -291,33 +333,26 @@ export default async function ProductsPage({
             </p>
           </div>
 
-          <div role="search" aria-label="Filter objects by category">
-            <CategorySidebar
-              categories={categories}
-              currentCategory={currentCategory}
-            />
-          </div>
-
           {showFeatured && <FeaturedProductsRow products={featured} />}
 
           {products.length > 0 ? (
             <ul
               role="list"
-              className="mt-8 grid grid-cols-1 items-stretch gap-3 md:mt-10 md:grid-cols-12 md:gap-4"
+              className="mt-8 grid grid-cols-1 items-stretch gap-[clamp(0.75rem,1.35vw,1.125rem)] md:mt-10 md:grid-cols-12"
             >
               {products.map((product, position) => {
-                const emphasis =
-                  position === 0
+                const emphasis = sortedView
+                  ? undefined
+                  : position === 0
                     ? "hero"
                     : position === 1
                       ? "feature"
                       : undefined;
-                const span =
-                  position === 0
-                    ? heroSpan
-                    : position === 1
-                      ? "md:col-span-6 lg:col-span-5"
-                      : "md:col-span-6 lg:col-span-4";
+                const span = getGallerySpan(
+                  products.length,
+                  position,
+                  sortedView,
+                );
 
                 return (
                   <React.Fragment key={product.slug}>
@@ -342,9 +377,15 @@ export default async function ProductsPage({
                         categoryName={product.categoryName}
                         index={position + 1}
                         emphasis={emphasis}
-                        layout={position === 0 ? "horizontal" : undefined}
+                        layout={
+                          !sortedView && position === 0
+                            ? "horizontal"
+                            : undefined
+                        }
                         imageSizes={
-                          position === 0 && products.length === 1
+                          !sortedView &&
+                          position === 0 &&
+                          products.length === 1
                             ? "(min-width: 1288px) 682px, (min-width: 1024px) 55vw, (min-width: 768px) 100vw, 100vw"
                             : undefined
                         }
@@ -353,23 +394,30 @@ export default async function ProductsPage({
                     </li>
 
                     {/* After the sixth object: 4 + 8 completes the V1 row. */}
-                    {position === 5 && fieldNotes}
+                    {!sortedView && !filteredView && position === 5 && fieldNotes}
                   </React.Fragment>
                 );
               })}
 
-              {showFeatured && products.length < 6 && fieldNotes}
+              {/* Short browse: the note fills the last row. */}
+              {!sortedView && !filteredView && products.length < 6 && fieldNotes}
+
+              {/* A sort moves the note to a full-width band at the end. */}
+              {sortedView && fieldNotes}
             </ul>
           ) : (
-            <div className="mt-10 flex min-h-[40vh] flex-col items-center justify-center border border-line bg-panel px-6 py-16 text-center">
-              <p className="font-display text-[clamp(1.5rem,2.6vw,2rem)] leading-tight text-gray-primary">
+            <div className="mt-10 flex min-h-[26rem] flex-col items-center justify-center gap-4 rounded-[1.25rem] border border-dashed border-line-strong bg-panel px-6 py-16 text-center">
+              <p className="text-[0.6875rem] font-medium tracking-[0.18em] text-gray-tertiary uppercase">
+                Objects — the edit
+              </p>
+              <p className="max-w-[38ch] font-display text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-gray-primary">
                 {q
                   ? `No products found for “${q}”.`
                   : "No products in this category yet."}
               </p>
               <Link
                 href="/products"
-                className="press mt-5 inline-flex h-12 items-center rounded-full bg-action px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-action-foreground uppercase hover:bg-action-hover"
+                className="press mt-2 inline-flex min-h-12 items-center rounded-full bg-action px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-action-foreground uppercase hover:bg-action-hover"
               >
                 View all products
               </Link>
@@ -378,47 +426,49 @@ export default async function ProductsPage({
 
           <nav
             aria-label="Pagination"
-            className="mt-12 flex flex-wrap items-center justify-center gap-3"
+            className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line-strong py-5 md:mt-16"
           >
-            {hasPrevious ? (
-              <Link
-                href={buildHref(skip - limit)}
-                className="press inline-flex h-12 items-center gap-1.5 rounded-full border border-line-strong px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-secondary uppercase transition-colors hover:bg-panel-2 hover:text-gray-primary"
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-                Previous
-              </Link>
-            ) : (
-              <span
-                aria-disabled="true"
-                className="inline-flex h-12 cursor-not-allowed items-center gap-1.5 rounded-full border border-line/60 px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-quaternary/70 uppercase"
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-                Previous
-              </span>
-            )}
-
-            <div className="min-w-24 text-center text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-tertiary tabular-nums uppercase">
+            <p className="font-display text-2xl leading-none font-semibold tracking-[-0.02em] text-gray-primary tabular-nums">
               Page {Math.floor(skip / limit) + 1}
-            </div>
+            </p>
 
-            {hasNext ? (
-              <Link
-                href={buildHref(skip + limit, nextCursor)}
-                className="press inline-flex h-12 items-center gap-1.5 rounded-full border border-line-strong px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-secondary uppercase transition-colors hover:bg-panel-2 hover:text-gray-primary"
-              >
-                Next
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Link>
-            ) : (
-              <span
-                aria-disabled="true"
-                className="inline-flex h-12 cursor-not-allowed items-center gap-1.5 rounded-full border border-line/60 px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-quaternary/70 uppercase"
-              >
-                Next
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {hasPrevious ? (
+                <Link
+                  href={buildHref(skip - limit)}
+                  className="press inline-flex min-h-12 items-center gap-1.5 rounded-full border border-line-strong px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-secondary uppercase transition-colors hover:bg-panel-2 hover:text-gray-primary"
+                >
+                  <ChevronLeft className="size-4" aria-hidden="true" />
+                  Previous
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex min-h-12 cursor-not-allowed items-center gap-1.5 rounded-full border border-line/60 px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-quaternary/70 uppercase"
+                >
+                  <ChevronLeft className="size-4" aria-hidden="true" />
+                  Previous
+                </span>
+              )}
+
+              {hasNext ? (
+                <Link
+                  href={buildHref(skip + limit, nextCursor)}
+                  className="press inline-flex min-h-12 items-center gap-1.5 rounded-full border border-line-strong px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-secondary uppercase transition-colors hover:bg-panel-2 hover:text-gray-primary"
+                >
+                  Next
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex min-h-12 cursor-not-allowed items-center gap-1.5 rounded-full border border-line/60 px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-gray-quaternary/70 uppercase"
+                >
+                  Next
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </span>
+              )}
+            </div>
           </nav>
         </section>
       </main>
@@ -431,21 +481,23 @@ export default async function ProductsPage({
         tabIndex={-1}
         className="shell flex min-h-[60vh] flex-col items-center justify-center py-20 text-center"
       >
-        <p className="text-[0.6875rem] font-medium tracking-[0.18em] text-gray-tertiary uppercase">
-          The catalogue
-        </p>
-        <h1 className="mt-3 font-display text-[clamp(2rem,4.6vw,3.75rem)] leading-none font-semibold tracking-[-0.03em] text-gray-primary">
-          Something went wrong
-        </h1>
-        <p className="mt-3 max-w-[46ch] text-ink-2">
-          We couldn&apos;t load the products right now.
-        </p>
-        <Link
-          href="/products"
-          className="press mt-6 inline-flex h-12 items-center rounded-full bg-action px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-action-foreground uppercase hover:bg-action-hover"
-        >
-          Try again
-        </Link>
+        <div className="flex min-h-[26rem] w-full max-w-[46rem] flex-col items-center justify-center gap-3 rounded-[1.25rem] border border-dashed border-line-strong bg-panel px-6 py-16">
+          <p className="text-[0.6875rem] font-medium tracking-[0.18em] text-gray-tertiary uppercase">
+            The catalogue
+          </p>
+          <h1 className="font-display text-[clamp(2rem,4.6vw,3.75rem)] leading-none font-semibold tracking-[-0.03em] text-gray-primary">
+            Something went wrong
+          </h1>
+          <p className="mt-1 max-w-[46ch] text-ink-2">
+            We couldn&apos;t load the products right now.
+          </p>
+          <Link
+            href="/products"
+            className="press mt-3 inline-flex min-h-12 items-center rounded-full bg-action px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-action-foreground uppercase hover:bg-action-hover"
+          >
+            Try again
+          </Link>
+        </div>
       </main>
     );
   }
