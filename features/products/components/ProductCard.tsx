@@ -270,7 +270,7 @@ export default function ProductCard({
         !prefersReducedMotion &&
           "transition-[border-color,box-shadow] duration-300 ease-out-quart hover:border-line-strong hover:shadow-lift",
       )}
-      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+      whileHover={prefersReducedMotion ? undefined : { y: -3 }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
       transition={prefersReducedMotion ? undefined : spring.smooth}
     >
@@ -399,7 +399,7 @@ export default function ProductCard({
         <div className="pointer-events-none relative z-10 mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3.5 md:px-5 md:py-4">
           <span
             className={cn(
-              "font-display tabular-nums tracking-[0.005em] text-gray-primary",
+              "font-display tabular-nums tracking-[0.005em] text-accent-text",
               isHero ? "text-[1.75rem]" : "text-[1.5rem]",
             )}
           >

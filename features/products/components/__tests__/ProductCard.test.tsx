@@ -98,7 +98,7 @@ describe("ProductCard tactile feedback", () => {
 
     // V1 gallery: a 4px lift and a 0.975 press, both owned by motion so the
     // interruptible spring can take over mid-gesture.
-    expect(props.whileHover).toEqual({ y: -4 });
+    expect(props.whileHover).toEqual({ y: -3 });
     expect(props.whileTap).toEqual({ scale: 0.975 });
     expect(props.transition).toBe(spring.smooth);
 
@@ -262,6 +262,8 @@ describe("ProductCard atelier anatomy", () => {
     );
 
     expect(getAllByText("$68.00")[0].className).toContain("text-[1.5rem]");
+    expect(getAllByText("$68.00")[0].className).toContain("text-accent-text");
+    expect(getAllByText("$68.00")[0].className).not.toContain("text-gray-primary");
     expect(
       getByRole("button", { name: `Add ${PRODUCT.title} to cart` }).className,
     ).toContain("size-11");
