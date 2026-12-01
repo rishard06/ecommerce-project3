@@ -271,7 +271,7 @@ export default async function ProductsPage({
         <p className="sr-only">Small batch. Repairable. Carbon-neutral.</p>
 
         {/* Zone 3 — sticky filter bar: real category links + server sort. */}
-        <div className="sticky top-[var(--nav-h)] z-30 border-y border-line bg-background/90 backdrop-blur-md">
+        <div className="sticky top-[calc(var(--nav-h)+18px)] z-30 border-y border-line bg-background/90 backdrop-blur-md">
           <div className="shell flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
             <div
               role="search"
