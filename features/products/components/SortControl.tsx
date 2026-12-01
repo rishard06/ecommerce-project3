@@ -1,0 +1,45 @@
+import Link from "next/link";
+
+import { cn } from "@/lib/utils";
+import type { SearchSort } from "@/features/products/search";
+
+import { SORT_OPTIONS, buildSortHref } from "./sort-href";
+
+interface SortControlProps {
+  currentCategory?: string;
+  currentQuery?: string;
+  currentSort?: SearchSort;
+}
+
+/**
+ * Server-driven sort: a group of plain links, so sorting is a navigation and
+ * needs no client JS. Each link keeps category and q, resets paging, and never
+ * carries a cursor. The selected option is marked with `aria-current`.
+ */
+export function SortControl({ currentCategory, currentQuery, currentSort = "relevance" }: SortControlProps) {
+  return (
+    <nav aria-label="Sort products">
+      <ul className="flex flex-wrap gap-2">
+        {SORT_OPTIONS.map(({ value, label }) => {
+          const isActive = value === currentSort;
+          return (
+            <li key={value}>
+              <Link
+                href={buildSortHref({ category: currentCategory, q: currentQuery }, value)}
+                aria-current={isActive ? "true" : undefined}
+                className={cn(
+                  "press inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-[0.625rem] font-semibold tracking-[0.08em] whitespace-nowrap uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+                  isActive
+                    ? "border-action bg-action text-action-foreground"
+                    : "border-line bg-transparent text-ink-2 hover:border-line-strong hover:text-foreground",
+                )}
+              >
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
