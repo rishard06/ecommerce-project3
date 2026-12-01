@@ -265,7 +265,7 @@ export default function ProductCard({
     <motion.article
       className={cn(
         "catalogue-card group relative flex h-full min-w-0 flex-col overflow-clip rounded-[1.25rem] border border-line bg-panel",
-        isHero && "bg-panel-2",
+        (isHero || (typeof index === "number" && index % 2 === 0)) && "bg-panel-2",
         isHorizontal && "lg:grid lg:grid-cols-[1.1fr_0.9fr]",
         !prefersReducedMotion &&
           "transition-[border-color,box-shadow] duration-300 ease-out-quart hover:border-line-strong hover:shadow-lift",
@@ -282,8 +282,8 @@ export default function ProductCard({
 
       <div
         className={cn(
-          "relative overflow-clip border-b border-line bg-panel-2",
-          isHorizontal && "lg:min-h-[25rem] lg:border-r lg:border-b-0",
+          "relative overflow-clip border-b border-line bg-panel-2 p-2",
+          isHorizontal && "lg:min-h-[25rem] lg:border-r lg:border-b-0 lg:p-3",
         )}
       >
         <Link
@@ -306,10 +306,10 @@ export default function ProductCard({
             loading={preload ? "eager" : "lazy"}
             fetchPriority={preload ? "high" : undefined}
             className={cn(
-              "aspect-[4/3] w-full object-cover",
+              "aspect-[4/3] w-full rounded-[1.25rem] object-cover",
               isHorizontal && "lg:aspect-auto lg:size-full",
               !prefersReducedMotion &&
-                "transition-transform duration-700 ease-out-quart group-hover:scale-[1.035]",
+                "transition-transform duration-300 ease-out-quart group-hover:scale-[1.035]",
             )}
           />
         </Link>
@@ -317,7 +317,7 @@ export default function ProductCard({
         {indexLabel && (
           <span
             aria-hidden="true"
-            className="absolute top-3 left-3 rounded-full border border-line-strong bg-panel/90 px-2.5 py-1 font-display text-xs leading-tight tracking-[0.1em] text-foreground backdrop-blur-sm"
+            className="absolute top-3 left-3 z-20 grid size-11 place-items-center rounded-full border border-line-strong bg-panel/90 font-display text-xs leading-none tracking-[0.1em] text-foreground backdrop-blur-sm"
           >
             {indexLabel}
           </span>
@@ -400,7 +400,7 @@ export default function ProductCard({
           <span
             className={cn(
               "font-display tabular-nums tracking-[0.005em] text-gray-primary",
-              isHero ? "text-2xl" : "text-[1.1875rem]",
+              isHero ? "text-[1.75rem]" : "text-[1.5rem]",
             )}
           >
             {formatCents(priceCents)}

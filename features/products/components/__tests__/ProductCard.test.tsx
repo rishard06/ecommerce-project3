@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * `motion.article` becomes a plain article that records its props, so tests can
  * assert the tactile feedback contract without driving real gestures.
  */
-const mocks = vi.hoisted(() => ({ reducedMotion: false }));
+const mocks = vi.hoisted(() => ({ reducedMotion: false, push: vi.fn() }));
 const articleProps: Record<string, any>[] = [];
 
 vi.mock("motion/react", async (importOriginal) => {
@@ -52,7 +52,7 @@ vi.mock("motion/react", async (importOriginal) => {
 });
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: mocks.push, replace: vi.fn(), refresh: vi.fn() }),
 }));
 
 vi.mock("@/lib/auth-client", () => ({
@@ -88,6 +88,7 @@ afterEach(cleanup);
 
 beforeEach(() => {
   mocks.reducedMotion = false;
+  mocks.push.mockClear();
 });
 
 describe("ProductCard tactile feedback", () => {
@@ -209,5 +210,121 @@ describe("ProductCard prices", () => {
     for (const price of prices) {
       expect(price.className).toContain("tabular-nums");
     }
+  });
+});
+
+const ANATOMY = { ...PRODUCT, categoryName: "Ceramics", index: 3 };
+
+describe("ProductCard atelier anatomy", () => {
+  it("uses a 4:3 media panel with a 1.25rem radius on a panel tone", () => {
+    const { container } = render(<ProductCard {...ANATOMY} />);
+
+    const image = container.querySelector("img");
+    expect(image?.className).toContain("aspect-[4/3]");
+    expect(image?.className).toContain("rounded-[1.25rem]");
+    expect(cardMotionProps().className).toContain("rounded-[1.25rem]");
+    expect(cardMotionProps().className).toMatch(/(^|\s)bg-panel(\s|$)/);
+  });
+
+  it("sizes the index pill, heart and quick-view pill at 44px", () => {
+    const { getByText, getByRole } = render(<ProductCard {...ANATOMY} />);
+
+    expect(getByText("03").className).toContain("size-11");
+    expect(
+      getByRole("button", { name: `Save ${PRODUCT.title} to favorites` }).className,
+    ).toContain("size-11");
+    expect(
+      getByRole("button", { name: `Quick view: ${PRODUCT.title}` }).className,
+    ).toContain("size-11");
+  });
+
+  it("sets category and number as 10px tracked caps", () => {
+    const { getByText } = render(<ProductCard {...ANATOMY} />);
+
+    const meta = getByText("Ceramics — No. 03");
+    expect(meta.className).toContain("text-[0.625rem]");
+    expect(meta.className).toContain("tracking-[0.16em]");
+    expect(meta.className).toContain("uppercase");
+  });
+
+  it("sets the title in Fraunces and clamps the description to two lines", () => {
+    const { getByRole, getAllByText } = render(<ProductCard {...ANATOMY} />);
+
+    expect(getByRole("heading", { name: PRODUCT.title }).className).toContain(
+      "font-display",
+    );
+    expect(getAllByText(PRODUCT.description)[0].className).toContain("line-clamp-2");
+  });
+
+  it("shows the footer price on the 1.5rem token with a 44px add button and no swatches", () => {
+    const { getAllByText, getByRole, container } = render(
+      <ProductCard {...ANATOMY} />,
+    );
+
+    expect(getAllByText("$68.00")[0].className).toContain("text-[1.5rem]");
+    expect(
+      getByRole("button", { name: `Add ${PRODUCT.title} to cart` }).className,
+    ).toContain("size-11");
+    expect(container.querySelectorAll('[role="radio"], [data-swatch]').length).toBe(0);
+  });
+
+  it("gives the hero a larger title and price", () => {
+    const { getAllByText, getByRole } = render(
+      <ProductCard {...ANATOMY} emphasis="hero" layout="horizontal" />,
+    );
+
+    expect(getAllByText("$68.00")[0].className).toContain("text-[1.75rem]");
+    expect(getByRole("heading", { name: PRODUCT.title }).className).toContain(
+      "text-[clamp(1.875rem,2.6vw,2.75rem)]",
+    );
+  });
+
+  it("keeps the hover lift, border, shadow and 160-300ms media scale on the card", () => {
+    const { container } = renderCard();
+
+    const card = cardMotionProps().className;
+    expect(card).toContain("hover:border-line-strong");
+    expect(card).toContain("hover:shadow-lift");
+    expect(card).toContain("duration-300");
+
+    const image = container.querySelector("img");
+    expect(image?.className).toContain("group-hover:scale-[1.035]");
+    expect(image?.className).toContain("duration-300");
+    expect(image?.className).not.toContain("duration-700");
+  });
+
+  it("keeps quick view visible without hover so touch widths can reach it", () => {
+    const { getByRole } = renderCard();
+
+    const trigger = getByRole("button", { name: `Quick view: ${PRODUCT.title}` });
+    expect(trigger.className).not.toContain("opacity-0");
+    expect(trigger.className).not.toContain("group-hover:opacity");
+    expect(trigger.className).not.toContain("hidden");
+  });
+
+  it("restyles the dialog without finish options or hardcoded currency", () => {
+    const { container, queryByText } = renderCard();
+
+    expect(queryByText(/finish/i)).toBeNull();
+    expect(container.querySelectorAll("dialog").length).toBe(1);
+    expect(container.textContent).not.toMatch(/[€£¥]/);
+  });
+});
+
+describe("ProductCard auth-gated actions", () => {
+  it("redirects a signed-out favourite press to /login without toggling", () => {
+    const { getByRole } = renderCard();
+
+    getByRole("button", { name: `Save ${PRODUCT.title} to favorites` }).click();
+
+    expect(mocks.push).toHaveBeenCalledWith("/login");
+  });
+
+  it("redirects a signed-out add-to-cart press to /login", () => {
+    const { getByRole } = renderCard();
+
+    getByRole("button", { name: `Add ${PRODUCT.title} to cart` }).click();
+
+    expect(mocks.push).toHaveBeenCalledWith("/login");
   });
 });
