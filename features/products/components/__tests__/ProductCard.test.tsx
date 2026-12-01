@@ -311,6 +311,16 @@ describe("ProductCard atelier anatomy", () => {
     expect(container.querySelectorAll("dialog").length).toBe(1);
     expect(container.textContent).not.toMatch(/[€£¥]/);
   });
+
+  it("puts the quick-view dialog price on the same accent role as the card", () => {
+    const { container, getAllByText } = renderCard();
+
+    const dialogPrice = container.querySelector("dialog p.font-display");
+    expect(dialogPrice?.textContent).toBe("$68.00");
+    expect(dialogPrice?.className).toContain("text-accent-text");
+    expect(dialogPrice?.className).not.toContain("text-gray-primary");
+    expect(getAllByText("$68.00").length).toBeGreaterThan(1);
+  });
 });
 
 describe("ProductCard auth-gated actions", () => {

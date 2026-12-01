@@ -474,7 +474,7 @@ export default function ProductCard({
             <h2 className="font-display text-[clamp(1.75rem,3vw,2.75rem)] leading-none tracking-[-0.03em] text-gray-primary">
               {title}
             </h2>
-            <p className="font-display text-2xl tabular-nums text-gray-primary">
+            <p className="font-display text-2xl tabular-nums text-accent-text">
               {formatCents(priceCents)}
             </p>
             <p className="text-[0.9375rem] leading-relaxed text-ink-2">{description}</p>
