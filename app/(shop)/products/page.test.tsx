@@ -512,4 +512,31 @@ describe("sort control", () => {
       screen.queryByRole("heading", { name: /you may also like/i }),
     ).not.toBeNull();
   });
+
+  it("renders an explicit ?sort=relevance as the browse view", async () => {
+    setListing(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]);
+
+    await renderPage({ sort: "relevance" });
+
+    // Browse layout: hero 7 / feature 5 and the note after the sixth object.
+    expect(cardItem("p1").className).toContain("lg:col-span-7");
+    expect(cardItem("p2").className).toContain("lg:col-span-5");
+    const items = within(galleryList("p1")).getAllByRole("listitem");
+    const note = fieldNoteItem("p1");
+    expect(note).toBeDefined();
+    expect(items.indexOf(note as HTMLElement)).toBe(6);
+    // The featured rail is eligible on the default URL.
+    expect(
+      screen.getByRole("heading", { name: /you may also like/i }),
+    ).not.toBeNull();
+    expect(mocks.getFeatureProducts).toHaveBeenCalledWith(8);
+    // Relevance never reaches the query as a sort.
+    expect(mocks.getProducts).toHaveBeenCalledWith(undefined, 0, 20, {
+      q: undefined,
+      sort: undefined,
+      cursor: undefined,
+    });
+    // The Featured link is the canonical default URL.
+    expect(hrefFor(/^featured$/i)).toBe("/products?skip=0");
+  });
 });

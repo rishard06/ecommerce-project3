@@ -55,8 +55,11 @@ export default async function ProductsPage({
   const params = await searchParams;
   const currentCategory = params.category;
   const q = params.q?.trim() || undefined;
-  const sort = isSearchSort(params.sort) ? params.sort : undefined;
-  // A sort is always the editorial "equal billing" view: every card is a
+  const requestedSort = isSearchSort(params.sort) ? params.sort : undefined;
+  // Relevance is the default browse URL, so an explicit `?sort=relevance`
+  // (hand-typed or bookmarked) is browse, not a sorted view.
+  const sort = requestedSort === "relevance" ? undefined : requestedSort;
+  // A non-default sort is the editorial "equal billing" view: every card is a
   // standard 4-col tile and the field note becomes a full-width band.
   const sortedView = sort !== undefined;
   // Category or search filtering without a sort suppresses the field note.
@@ -270,7 +273,8 @@ export default async function ProductsPage({
         <Ticker items={TICKER_ITEMS} />
         <p className="sr-only">Small batch. Repairable. Carbon-neutral.</p>
 
-        {/* Zone 3 — sticky filter bar: real category links + server sort. */}
+        {/* Zone 3 — sticky filter bar: real category links + server sort.
+            The +18px clears the nav's scrolled growth (pt-[18px]). */}
         <div className="sticky top-[calc(var(--nav-h)+18px)] z-30 border-y border-line bg-background/90 backdrop-blur-md">
           <div className="shell flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
             <div
@@ -283,7 +287,7 @@ export default async function ProductsPage({
                 currentCategory={currentCategory}
               />
             </div>
-            <div className="no-scrollbar order-1 w-full min-w-0 overflow-x-auto [&_ul]:flex-nowrap md:order-2 md:w-auto md:overflow-visible md:[&_ul]:flex-wrap">
+            <div className="no-scrollbar order-1 w-full min-w-0 overflow-x-auto md:order-2 md:w-auto md:overflow-visible">
               <SortControl
                 currentCategory={currentCategory}
                 currentQuery={q}

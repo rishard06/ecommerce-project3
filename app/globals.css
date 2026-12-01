@@ -919,32 +919,8 @@
 
   /*
    * Atelier catalogue chrome. Additive: each utility is consumed by the
-   * products masthead, rail, grid, cards, and sort row.
+   * products cards and sort row.
    */
-  .catalogue-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: clamp(0.75rem, 1.35vw, 1.125rem);
-  }
-
-  /* Sticky rail sits directly under the pulled-up nav pill. */
-  .catalogue-rail {
-    position: sticky;
-    top: var(--nav-h);
-    align-self: start;
-  }
-
-  /*
-   * Masthead-only paper texture: a static dot field, never a fixed grain over
-   * the page. Scope it by adding the class to the masthead element alone.
-   */
-  .masthead-texture {
-    background-image: radial-gradient(
-      color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
-      transparent 1.5px
-    );
-    background-size: 22px 22px;
-  }
 
   /*
    * Sort row: the wrap behaviour lives on the nav utility, not on arbitrary
@@ -960,23 +936,18 @@
     }
   }
 
+  /*
+   * One hover driver per property: Framer owns the card lift (transform),
+   * while the Tailwind `scale` utility owns the media zoom. Only `scale`
+   * animates here, so lift and zoom cannot compound into ~1.07.
+   */
   @media (prefers-reduced-motion: no-preference) {
     .catalogue-card {
-      transition:
-        transform 220ms var(--ease-out-quart),
-        box-shadow 220ms var(--ease-out-quart);
+      transition: box-shadow 220ms var(--ease-out-quart);
     }
 
     .catalogue-card img {
-      transition: transform 300ms var(--ease-out-quart);
-    }
-
-    .catalogue-card:hover {
-      transform: translateY(-3px);
-    }
-
-    .catalogue-card:hover img {
-      transform: scale(1.035);
+      transition: scale 300ms var(--ease-out-quart);
     }
   }
 
@@ -1090,5 +1061,8 @@
   .catalogue-card:hover,
   .catalogue-card:hover img {
     transform: none;
+    /* `!important` so the Tailwind group-hover scale cannot re-apply when the
+       reduced-motion class branch is left in the hydrated DOM. */
+    scale: 1 !important;
   }
 }

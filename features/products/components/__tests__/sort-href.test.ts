@@ -14,13 +14,24 @@ describe("buildSortHref", () => {
     expect(buildSortHref({}, "newest")).toBe("/products?sort=newest&skip=0");
   });
 
-  it("round-trips each of the five sort values", () => {
-    for (const { value } of SORT_OPTIONS) {
+  it("round-trips each non-default sort value", () => {
+    for (const { value } of SORT_OPTIONS.filter(
+      (option) => option.value !== "relevance",
+    )) {
       const href = buildSortHref({}, value);
       const sort = new URL(href, "http://localhost").searchParams.get("sort");
       expect(sort).toBe(value);
       expect(isSearchSort(sort ?? undefined)).toBe(true);
     }
+  });
+
+  it("treats relevance as the default view with no sort or cursor", () => {
+    expect(buildSortHref({}, "relevance")).toBe("/products?skip=0");
+    expect(buildSortHref({}, "relevance")).not.toContain("sort=");
+    expect(buildSortHref({}, "relevance")).not.toContain("cursor");
+    expect(buildSortHref({ category: "ceramics", q: "bowl" }, "relevance")).toBe(
+      "/products?category=ceramics&q=bowl&skip=0",
+    );
   });
 
   it("never emits a cursor param", () => {

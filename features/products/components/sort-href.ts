@@ -12,7 +12,8 @@ export const SORT_OPTIONS: readonly { value: SearchSort; label: string }[] = [
 /**
  * Server-driven sort href. Keeps category and q, sets sort, and resets paging
  * to the first page. Never emits a cursor, so a price sort can't inherit a
- * keyset position from another ordering.
+ * keyset position from another ordering. Relevance is the default browse view,
+ * so it is expressed by omitting `sort` rather than writing it out.
  */
 export function buildSortHref(
   current: { category?: string; q?: string },
@@ -21,7 +22,7 @@ export function buildSortHref(
   const params = new URLSearchParams();
   if (current.category) params.set("category", current.category);
   if (current.q) params.set("q", current.q);
-  params.set("sort", sort);
+  if (sort !== "relevance") params.set("sort", sort);
   params.set("skip", "0");
   return `/products?${params.toString()}`;
 }

@@ -262,38 +262,17 @@ function blocksFor(query: string): string[] {
 }
 
 describe("atelier catalogue chrome", () => {
-  it("lays the catalogue on a 12-column grid with a fluid gutter", () => {
-    const grid = declarations(block(CSS, ".catalogue-grid"));
-    expect(normalize(grid["grid-template-columns"] ?? "")).toBe(
-      "repeat(12,minmax(0,1fr))",
+  it("leaves the card lift to Framer and animates only the media scale", () => {
+    const motion = blocksFor("prefers-reduced-motion:\\s*no-preference").find(
+      (body) => body.includes(".catalogue-card"),
     );
-    expect(normalize(grid["gap"] ?? "")).toBe(
-      "clamp(0.75rem,1.35vw,1.125rem)",
+    expect(motion, "catalogue motion must sit in no-preference").toBeTruthy();
+    // No CSS hover transform: the lift has one driver (Framer's whileHover).
+    expect(motion).not.toMatch(/\.catalogue-card:hover\s*\{/);
+    // The media zoom animates the Tailwind `scale` property, not `transform`.
+    expect(motion).toMatch(
+      /\.catalogue-card img\s*\{[^}]*transition:\s*scale\s+300ms/,
     );
-  });
-
-  it("pins the sticky rail to the nav pill height", () => {
-    const rail = declarations(block(CSS, ".catalogue-rail"));
-    expect(rail["position"]).toBe("sticky");
-    expect(rail["top"]).toBe("var(--nav-h)");
-  });
-
-  it("scopes the masthead texture instead of a global fixed grain", () => {
-    const texture = declarations(block(CSS, ".masthead-texture"));
-    expect(texture["background-image"]).toBeTruthy();
-    expect(texture["position"]).not.toBe("fixed");
-    expect(CSS).not.toMatch(/(html|body|:root)\s*\{[^}]*grain/);
-  });
-
-  it("lifts cards 3px and scales their media 1.035 on hover", () => {
-    expect(
-      normalize(declarations(block(CSS, ".catalogue-card:hover"))["transform"] ?? ""),
-    ).toBe("translatey(-3px)");
-    expect(
-      normalize(
-        declarations(block(CSS, ".catalogue-card:hover img"))["transform"] ?? "",
-      ),
-    ).toBe("scale(1.035)");
   });
 
   it("keeps catalogue motion within 160-300ms behind no-preference", () => {
@@ -318,6 +297,7 @@ describe("atelier catalogue chrome", () => {
     expect(kill, "catalogue kill-switch missing").toBeTruthy();
     expect(kill).toMatch(/transition:\s*none/);
     expect(kill).toMatch(/transform:\s*none/);
+    expect(kill).toMatch(/scale:\s*1\s*!important/);
   });
 
   it("moves the sort row wrap rules onto a named utility class", () => {
