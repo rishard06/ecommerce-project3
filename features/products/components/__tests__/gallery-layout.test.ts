@@ -55,12 +55,11 @@ describe("getGallerySpan", () => {
     }
   });
 
-  it("applies count rules before the sorted rule for small counts", () => {
-    expect(getGallerySpan(1, 0, true)).toBe(
-      "md:col-span-12 lg:col-span-8 lg:col-start-3",
-    );
-    expect(getGallerySpan(2, 0, true)).toBe("md:col-span-6 lg:col-span-6");
-    expect(getGallerySpan(4, 0, true)).toBe("md:col-span-6 lg:col-span-6");
+  it("uses the standard 4-col span for sorted results of any count", () => {
+    expect(getGallerySpan(1, 0, true)).toBe("md:col-span-6 lg:col-span-4");
+    expect(getGallerySpan(2, 0, true)).toBe("md:col-span-6 lg:col-span-4");
+    expect(getGallerySpan(3, 0, true)).toBe("md:col-span-6 lg:col-span-4");
+    expect(getGallerySpan(4, 0, true)).toBe("md:col-span-6 lg:col-span-4");
   });
 });
 
