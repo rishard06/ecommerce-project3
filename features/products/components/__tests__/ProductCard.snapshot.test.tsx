@@ -123,7 +123,7 @@ describe("ProductCard snapshot", () => {
 
     const html = normalize(container.innerHTML);
     expect(html).toContain("Textiles — No. 01");
-    expect(html).toContain("lg:grid-cols-[1.1fr_0.9fr]");
+    expect(html).toContain("min-[1080px]:grid-cols-[1.04fr_0.96fr]");
     expect(html).toContain('fetchpriority="high"');
 
     expect(html).toMatchSnapshot();
