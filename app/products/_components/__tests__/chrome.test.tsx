@@ -67,20 +67,12 @@ describe("AtelierAnnouncement", () => {
 });
 
 describe("AtelierHeader", () => {
-  it("renders only the real nav + tool hrefs", () => {
+  it("renders the wordmark and the real tool hrefs", () => {
     render(<AtelierHeader />);
 
     expect(screen.getByRole("link", { name: "tended. home" })).toHaveAttribute(
       "href",
       "/",
-    );
-    expect(screen.getByRole("link", { name: "Shop" })).toHaveAttribute(
-      "href",
-      "/products",
-    );
-    expect(screen.getByRole("link", { name: "Newest" })).toHaveAttribute(
-      "href",
-      "/products?sort=newest&skip=0",
     );
     expect(
       screen.getByRole("link", { name: "Search the catalogue" }),
@@ -95,20 +87,15 @@ describe("AtelierHeader", () => {
     );
   });
 
-  it("keeps aria-current on Shop and preserves view=list on nav links", () => {
-    render(<AtelierHeader currentView="list" />);
+  it("drops the Shop and Newest links and the Primary nav (user decision)", () => {
+    render(<AtelierHeader />);
 
-    const shop = screen.getByRole("link", { name: "Shop" });
-    expect(shop).toHaveAttribute("href", "/products?view=list");
-    expect(shop).toHaveAttribute("aria-current", "page");
-
-    expect(screen.getByRole("link", { name: "Newest" })).toHaveAttribute(
-      "href",
-      "/products?view=list&sort=newest&skip=0",
-    );
+    expect(screen.queryByRole("link", { name: "Shop" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Newest" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
   });
 
-  it("is fixed-height and never wraps; the nav row scrolls instead (R1)", () => {
+  it("is fixed-height and never wraps (R1)", () => {
     const { container } = render(<AtelierHeader />);
 
     const header = container.querySelector("header");
@@ -117,24 +104,11 @@ describe("AtelierHeader", () => {
     expect(header?.className).toContain("sticky");
     expect(header?.className).toContain("top-0");
 
-    // Below md the whole row is the scroll container and the nav keeps its
-    // full width (flex-none); from md up nothing changes.
     const row = header?.firstElementChild;
-    expect(row?.className).toContain("max-md:overflow-x-auto");
-    expect(row?.className).toContain("max-md:no-scrollbar");
-
-    const nav = screen.getByRole("navigation", { name: "Primary" });
-    expect(nav.className).toContain("overflow-x-auto");
-    expect(nav.className).toContain("max-md:flex-none");
-    expect(nav.className).not.toContain("flex-wrap");
-
-    const list = nav.querySelector("ul");
-    expect(list?.className).toContain("flex-nowrap");
+    expect(row?.className).toContain("flex-nowrap");
+    expect(row?.className).not.toContain("flex-wrap");
 
     // 44px targets on every control.
-    expect(screen.getByRole("link", { name: "Shop" }).className).toContain(
-      "min-h-11",
-    );
     expect(
       screen.getByRole("link", { name: "Search the catalogue" }).className,
     ).toContain("size-11");
@@ -148,6 +122,15 @@ describe("AtelierHeader", () => {
     expect(screen.getByRole("link", { name: /cart/i }).className).toContain(
       "min-w-11",
     );
+  });
+
+  it("renders the wordmark in Geist, not the display serif", () => {
+    render(<AtelierHeader />);
+
+    const wordmark = screen.getByRole("link", { name: "tended. home" });
+    expect(wordmark.className).not.toContain("font-display");
+    expect(wordmark.className).toContain("font-semibold");
+    expect(wordmark.className).toContain("tracking-tight");
   });
 
   it("renders live favourite and bag counts from the stores", () => {
@@ -164,38 +147,28 @@ describe("AtelierHeader", () => {
     ).toBeInTheDocument();
   });
 
-  it("mounts the shared search form and account control (FR1 parity)", () => {
+  it("uses a compact search icon link instead of the input form", () => {
     render(<AtelierHeader />);
 
-    const search = screen.getByRole("search");
-    expect(search).toHaveAttribute("aria-label", "Product search");
-    expect(
-      within(search).getByRole("searchbox", { name: "Search products" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("search")).toBeNull();
+    expect(screen.queryByRole("searchbox")).toBeNull();
 
+    const search = screen.getByRole("link", { name: "Search the catalogue" });
+    expect(search).toHaveAttribute("href", "/search");
+    expect(search.className).toContain("size-11");
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 
-  it("shows the input bar only at md and keeps /search reachable on phones", () => {
+  it("styles favorites and cart as shell outline ghost controls", () => {
     render(<AtelierHeader />);
 
-    // The wrapper (not the form semantics) carries the breakpoint: hidden
-    // below md so the primary nav keeps its width, block from md up.
-    const wrapper = screen.getByRole("search").parentElement;
-    expect(wrapper?.className).toContain("hidden");
-    expect(wrapper?.className).toContain("md:block");
-
-    // The input itself is not hidden — md:block reveals the mounted form.
-    expect(
-      within(screen.getByRole("search")).getByRole("searchbox", {
-        name: "Search products",
-      }).className,
-    ).not.toContain("hidden");
-
-    // Phones keep a search path through the always-mounted icon link.
-    expect(
-      screen.getByRole("link", { name: "Search the catalogue" }),
-    ).toHaveAttribute("href", "/search");
+    for (const name of [/favorites/i, /cart/i]) {
+      const control = screen.getByRole("link", { name });
+      expect(control.className).toContain("rounded-full");
+      expect(control.className).toContain("border-line");
+      expect(control.className).toContain("hover:bg-panel-2");
+      expect(control.className).not.toContain("bg-action");
+    }
   });
 
   it("renders no demo-only nav items or copy", () => {

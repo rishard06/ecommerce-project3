@@ -165,10 +165,10 @@ afterEach(() => {
 
 describe("atelier chrome", () => {
   it("mounts announcement, header, craft band and footer with no shop shell", async () => {
-    await renderPage();
+    const { container } = await renderPage();
 
     expect(screen.getByLabelText("Announcement")).toBeDefined();
-    expect(screen.getByRole("navigation", { name: "Primary" })).toBeDefined();
+    expect(container.querySelector("header")).not.toBeNull();
     expect(
       screen.getByRole("heading", { name: /made to be kept/i }),
     ).toBeDefined();
@@ -204,18 +204,6 @@ describe("atelier chrome", () => {
 
     const rail = screen.getByTestId("category-sidebar");
     expect(rail.getAttribute("data-view")).toBeNull();
-  });
-
-  it("passes the list view into the header nav (R5)", async () => {
-    await renderPage({ view: "list" });
-
-    const primary = screen.getByRole("navigation", { name: "Primary" });
-    const shop = within(primary).getByRole("link", { name: "Shop" });
-    expect(shop.getAttribute("href")).toBe("/products?view=list");
-    expect(shop.getAttribute("aria-current")).toBe("page");
-    expect(
-      within(primary).getByRole("link", { name: "Newest" }).getAttribute("href"),
-    ).toBe("/products?view=list&sort=newest&skip=0");
   });
 });
 

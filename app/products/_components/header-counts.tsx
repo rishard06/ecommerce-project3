@@ -13,8 +13,9 @@ import { useFavoritesStore } from "@/lib/store/favorites-store";
  * a server component; only the store subscriptions live here, guarded by a
  * mount flag so the first client paint matches the server markup (count 0).
  */
+/** Shell NavBar ghost treatment: outline ring, ghost fill, panel hover. */
 const TOOL_CLASS =
-  "relative inline-flex min-h-11 items-center justify-center rounded-full border border-transparent text-ink-2 transition-colors hover:border-line-strong hover:bg-panel hover:text-foreground";
+  "relative inline-flex min-h-11 items-center justify-center rounded-full border border-line text-gray-secondary transition-colors hover:bg-panel-2";
 
 export function FavoritesLink() {
   const [mounted, setMounted] = useState(false);

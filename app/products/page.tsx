@@ -97,8 +97,6 @@ export default async function ProductsPage({
     cursor,
   });
 
-  const headerView = listView ? "list" : undefined;
-
   try {
     const [categories, productData, featured] = await Promise.all([
       getCategories(),
@@ -200,7 +198,7 @@ export default async function ProductsPage({
         </a>
 
         <AtelierAnnouncement />
-        <AtelierHeader currentView={headerView} />
+        <AtelierHeader />
 
         <main id="products-content" tabIndex={-1} className="scroll-mt-24">
           {/* Zone 1 — opaque compact hero masthead. Same wash + mesh as the
@@ -461,7 +459,7 @@ export default async function ProductsPage({
     return (
       <>
         <AtelierAnnouncement />
-        <AtelierHeader currentView={headerView} />
+        <AtelierHeader />
 
         <main
           id="products-content"
