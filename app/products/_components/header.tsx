@@ -25,15 +25,17 @@ function listingHref(href: string, view?: AtelierView) {
 }
 
 /**
- * Atelier header. Fixed height and no-wrap at every width (R1): the nav row
- * scrolls inside its own box instead of wrapping, so the sticky filter bar's
+ * Atelier header. Fixed height and no-wrap at every width (R1). Below md the
+ * row itself scrolls horizontally: the logo and nav never wrap or collapse,
+ * and the tool cluster stays mounted to the right, reachable by swipe. From md
+ * up the row is static and the nav flexes as before. The sticky filter bar's
  * `--atelier-head-h` offset stays exact. Shop keeps `aria-current="page"`
  * because it marks the section, not the active sort or view.
  */
 export function AtelierHeader({ currentView }: AtelierHeaderProps) {
   return (
     <header className="sticky top-0 z-40 h-[var(--atelier-head-h)] border-b border-line bg-background/80 backdrop-blur-xl print:hidden">
-      <div className="shell flex h-full flex-nowrap items-center gap-2 sm:gap-4">
+      <div className="shell flex h-full flex-nowrap items-center gap-2 sm:gap-4 max-md:no-scrollbar max-md:overflow-x-auto">
         <Link
           href="/"
           aria-label="tended. home"
@@ -44,7 +46,7 @@ export function AtelierHeader({ currentView }: AtelierHeaderProps) {
 
         <nav
           aria-label="Primary"
-          className="no-scrollbar min-w-0 flex-1 overflow-x-auto"
+          className="no-scrollbar min-w-0 flex-1 overflow-x-auto max-md:flex-none"
         >
           <ul className="flex flex-nowrap items-center gap-1">
             <li>

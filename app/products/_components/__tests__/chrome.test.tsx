@@ -117,8 +117,15 @@ describe("AtelierHeader", () => {
     expect(header?.className).toContain("sticky");
     expect(header?.className).toContain("top-0");
 
+    // Below md the whole row is the scroll container and the nav keeps its
+    // full width (flex-none); from md up nothing changes.
+    const row = header?.firstElementChild;
+    expect(row?.className).toContain("max-md:overflow-x-auto");
+    expect(row?.className).toContain("max-md:no-scrollbar");
+
     const nav = screen.getByRole("navigation", { name: "Primary" });
     expect(nav.className).toContain("overflow-x-auto");
+    expect(nav.className).toContain("max-md:flex-none");
     expect(nav.className).not.toContain("flex-wrap");
 
     const list = nav.querySelector("ul");
