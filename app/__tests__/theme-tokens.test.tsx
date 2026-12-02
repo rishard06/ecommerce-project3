@@ -300,15 +300,14 @@ describe("atelier catalogue chrome", () => {
     expect(kill).toMatch(/scale:\s*1\s*!important/);
   });
 
-  it("moves the sort row wrap rules onto a named utility class", () => {
-    expect(SORT_CONTROL).toMatch(/<nav[^>]*className="catalogue-sort"/);
-    expect(
-      normalize(declarations(block(CSS, ".catalogue-sort ul"))["flex-wrap"] ?? ""),
-    ).toBe("nowrap");
-    const desktop = blocksFor("min-width:\\s*768px").find((body) =>
-      body.includes(".catalogue-sort ul"),
+  it("keeps the sort row inside the toolbar at every width", () => {
+    // No narrow-screen `nowrap`: the chips wrap instead of running off the
+    // left edge, where there is no scroll container to reach them.
+    expect(SORT_CONTROL).toMatch(
+      /<nav[\s\S]*?className="catalogue-sort min-w-0 max-w-full"/,
     );
-    expect(desktop, "desktop wrap override missing").toBeTruthy();
-    expect(desktop).toMatch(/flex-wrap:\s*wrap/);
+    expect(CSS).not.toMatch(
+      /\.catalogue-sort ul\s*\{[^}]*flex-wrap:\s*nowrap/,
+    );
   });
 });

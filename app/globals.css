@@ -943,17 +943,9 @@
 
   /*
    * Sort row: the wrap behaviour lives on the nav utility, not on arbitrary
-   * child variants. A single line scrolls on mobile, then wraps from md.
+   * child variants. The row wraps at every width; on narrow screens the nav's
+   * `max-w-full` caps it to the toolbar so no option can overflow off-screen.
    */
-  .catalogue-sort ul {
-    flex-wrap: nowrap;
-  }
-
-  @media (min-width: 768px) {
-    .catalogue-sort ul {
-      flex-wrap: wrap;
-    }
-  }
 
   /*
    * One hover driver per property: Framer owns the card lift (transform),

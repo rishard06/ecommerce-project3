@@ -62,6 +62,17 @@ describe("SortControl", () => {
     }
   });
 
+  it("caps the row to the toolbar so no option overflows on narrow screens", () => {
+    render(<SortControl />);
+
+    const group = screen.getByRole("navigation", { name: "Sort products" });
+    // Without the cap the nav keeps its max-content width and the 5 chips run
+    // off the left edge at 320/390 (unreachable, no scroll container).
+    expect(group.className).toContain("min-w-0");
+    expect(group.className).toContain("max-w-full");
+    expect(within(group).getByRole("list").className).toContain("flex-wrap");
+  });
+
   it("restyles options to the mockup select pill, lime only on the active option", () => {
     render(<SortControl currentSort="newest" />);
 

@@ -31,7 +31,10 @@ export function SortControl({
   };
 
   return (
-    <nav aria-label="Sort products" className="catalogue-sort">
+    <nav
+      aria-label="Sort products"
+      className="catalogue-sort min-w-0 max-w-full"
+    >
       <ul className="flex flex-wrap gap-2">
         {SORT_OPTIONS.map(({ value, label }) => {
           const isActive = value === currentSort;
