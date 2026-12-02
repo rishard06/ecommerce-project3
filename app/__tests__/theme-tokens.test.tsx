@@ -308,11 +308,18 @@ describe("atelier catalogue chrome", () => {
     const mobile = declarations(block(CSS, ".catalogue-sort ul"));
     expect(normalize(mobile["flex-wrap"] ?? "")).toBe("nowrap");
     expect(normalize(mobile["overflow-x"] ?? "")).toBe("auto");
+    // The scroll box clips the 4px focus ring, so it needs inline room that
+    // is cancelled by a matching negative margin (no net layout shift).
+    expect(normalize(mobile["padding-inline"] ?? "")).toBe("4px");
+    expect(normalize(mobile["margin-inline"] ?? "")).toBe("-4px");
     const desktop = blocksFor("min-width:\\s*768px").find((body) =>
       body.includes(".catalogue-sort ul"),
     );
     expect(desktop, "desktop wrap override missing").toBeTruthy();
     expect(desktop).toMatch(/flex-wrap:\s*wrap/);
     expect(desktop).toMatch(/overflow-x:\s*visible/);
+    const desktopDecl = declarations(desktop ?? "");
+    expect(normalize(desktopDecl["padding-inline"] ?? "")).toBe("0");
+    expect(normalize(desktopDecl["margin-inline"] ?? "")).toBe("0");
   });
 });
