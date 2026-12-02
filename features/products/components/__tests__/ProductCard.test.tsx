@@ -124,9 +124,12 @@ describe("ProductCard tactile feedback", () => {
 
     // CSS transitions/transforms are gated too, so hover produces no movement.
     expect(props.className).not.toContain("transition-[border-color,box-shadow]");
+    expect(props.className).not.toContain("hover:shadow-lift");
+    expect(props.className).not.toContain("hover:border-line-strong");
     const image = container.querySelector("img");
     expect(image?.className).not.toContain("group-hover:scale-[1.035]");
-    expect(image?.className).not.toContain("transition-[transform,filter]");
+    expect(image?.className).not.toContain("transition-transform");
+    expect(image?.className).not.toContain("duration-300");
 
     // The content still renders and stays interactive.
     const overlay = getByRole("link", { name: `View ${PRODUCT.title}` });
@@ -136,6 +139,30 @@ describe("ProductCard tactile feedback", () => {
     ).toBeTruthy();
     expect(container.textContent).toContain(PRODUCT.title);
     expect(container.textContent).toContain("$68.00");
+  });
+
+  it("drops the media zoom and transition on the hero under reduced motion", () => {
+    mocks.reducedMotion = true;
+    const { container } = render(
+      <ProductCard {...PRODUCT} emphasis="hero" layout="horizontal" />,
+    );
+
+    const image = container.querySelector("img");
+    expect(image?.className).not.toContain("transition-transform");
+    expect(image?.className).not.toContain("group-hover:scale-[1.035]");
+    expect(image?.className).not.toContain("duration-300");
+    expect(cardMotionProps().whileHover).toBeUndefined();
+    expect(cardMotionProps().whileTap).toBeUndefined();
+  });
+
+  it("keeps the media zoom and transition when motion is allowed", () => {
+    mocks.reducedMotion = false;
+    const { container } = renderCard();
+
+    const image = container.querySelector("img");
+    expect(image?.className).toContain("transition-transform");
+    expect(image?.className).toContain("duration-300");
+    expect(image?.className).toContain("group-hover:scale-[1.035]");
   });
 });
 
