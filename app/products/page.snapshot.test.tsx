@@ -40,6 +40,14 @@ vi.mock("@/features/products/components/ProductCard", () => ({
   ),
 }));
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock("@/lib/auth-client", () => ({
+  useSession: () => ({ data: null, isPending: false }),
+}));
+
 vi.stubGlobal("matchMedia", (query: string) => ({
   matches: false,
   media: query,

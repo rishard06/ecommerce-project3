@@ -12,6 +12,13 @@ interface Category {
 interface CategorySidebarProps {
   categories: Category[];
   currentCategory?: string;
+  /** Active listing view. Every chip keeps `view=list` when it is set. */
+  currentView?: "list";
+}
+
+/** Grid is the URL-less default; only list mode appends the view param. */
+function chipHref(path: string, currentView?: "list") {
+  return currentView === "list" ? `${path}&view=list` : path;
 }
 
 /**
@@ -24,7 +31,11 @@ interface CategorySidebarProps {
  * into a three-row wall — and the trailing fade exposes the next chip (Law
  * of Closure). The active chip is the page's one lime fill in this region.
  */
-export function CategorySidebar({ categories, currentCategory }: CategorySidebarProps) {
+export function CategorySidebar({
+  categories,
+  currentCategory,
+  currentView,
+}: CategorySidebarProps) {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
   const activeLinkRef = React.useRef<HTMLAnchorElement>(null);
 
@@ -58,7 +69,7 @@ export function CategorySidebar({ categories, currentCategory }: CategorySidebar
         className="rail-fade no-scrollbar flex snap-x snap-proximity gap-2 overflow-x-auto pt-2 pb-2.5"
       >
         <Link
-          href="/products?skip=0"
+          href={chipHref("/products?skip=0", currentView)}
           aria-current={!currentCategory ? "page" : undefined}
           className={itemClass(!currentCategory)}
         >
@@ -71,7 +82,10 @@ export function CategorySidebar({ categories, currentCategory }: CategorySidebar
             <Link
               key={category.slug}
               ref={isActive ? activeLinkRef : null}
-              href={`/products?category=${category.slug}&skip=0`}
+              href={chipHref(
+                `/products?category=${category.slug}&skip=0`,
+                currentView,
+              )}
               aria-current={isActive ? "page" : undefined}
               className={itemClass(isActive)}
             >

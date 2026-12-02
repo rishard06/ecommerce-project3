@@ -15,6 +15,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 const ROOT = process.cwd();
 const CSS = readFileSync(path.join(ROOT, "app", "globals.css"), "utf8");
 const LAYOUT = readFileSync(path.join(ROOT, "app", "layout.tsx"), "utf8");
+const SORT_CONTROL = readFileSync(
+  path.join(ROOT, "features", "products", "components", "SortControl.tsx"),
+  "utf8",
+);
 
 type Declarations = Record<string, string>;
 
@@ -246,5 +250,76 @@ describe("progressive enhancement", () => {
     expect(theme["--color-ink-2"]).toBe("var(--ink-2)");
     expect(theme["--color-action"]).toBe("var(--action)");
     expect(theme["--color-accent-text"]).toBe("var(--accent-text)");
+  });
+});
+
+/** Every block opened by `@media (<query>)`, including nested layers. */
+function blocksFor(query: string): string[] {
+  const pattern = new RegExp(`@media\\s*\\(\\s*${query}\\s*\\)\\s*\\{`, "g");
+  return [...CSS.matchAll(pattern)].map((match) =>
+    braceBlock(CSS, match.index ?? 0),
+  );
+}
+
+describe("atelier catalogue chrome", () => {
+  it("leaves the card lift to Framer and animates only the media scale", () => {
+    const motion = blocksFor("prefers-reduced-motion:\\s*no-preference").find(
+      (body) => body.includes(".catalogue-card"),
+    );
+    expect(motion, "catalogue motion must sit in no-preference").toBeTruthy();
+    // No CSS hover transform: the lift has one driver (Framer's whileHover).
+    expect(motion).not.toMatch(/\.catalogue-card:hover\s*\{/);
+    // The media zoom animates the Tailwind `scale` property, not `transform`.
+    expect(motion).toMatch(
+      /\.catalogue-card img\s*\{[^}]*transition:\s*scale\s+300ms/,
+    );
+  });
+
+  it("keeps catalogue motion within 160-300ms behind no-preference", () => {
+    const motion = blocksFor("prefers-reduced-motion:\\s*no-preference").find(
+      (body) => body.includes(".catalogue-card"),
+    );
+    expect(motion, "catalogue motion must sit in no-preference").toBeTruthy();
+    const durations = [...(motion ?? "").matchAll(/(\d+)ms/g)].map((m) =>
+      Number(m[1]),
+    );
+    expect(durations.length).toBeGreaterThan(0);
+    for (const duration of durations) {
+      expect(duration).toBeGreaterThanOrEqual(160);
+      expect(duration).toBeLessThanOrEqual(300);
+    }
+  });
+
+  it("freezes card lift and transitions under reduced motion", () => {
+    const kill = blocksFor("prefers-reduced-motion:\\s*reduce").find((body) =>
+      body.includes(".catalogue-card"),
+    );
+    expect(kill, "catalogue kill-switch missing").toBeTruthy();
+    expect(kill).toMatch(/transition:\s*none/);
+    expect(kill).toMatch(/transform:\s*none/);
+    expect(kill).toMatch(/scale:\s*1\s*!important/);
+  });
+
+  it("scrolls the sort row on narrow screens and wraps from md", () => {
+    // The nav width guard keeps the scroll container inside the toolbar.
+    expect(SORT_CONTROL).toMatch(
+      /<nav[\s\S]*?className="catalogue-sort min-w-0 max-w-full"/,
+    );
+    const mobile = declarations(block(CSS, ".catalogue-sort ul"));
+    expect(normalize(mobile["flex-wrap"] ?? "")).toBe("nowrap");
+    expect(normalize(mobile["overflow-x"] ?? "")).toBe("auto");
+    // The scroll box clips the 4px focus ring, so it needs inline room that
+    // is cancelled by a matching negative margin (no net layout shift).
+    expect(normalize(mobile["padding-inline"] ?? "")).toBe("4px");
+    expect(normalize(mobile["margin-inline"] ?? "")).toBe("-4px");
+    const desktop = blocksFor("min-width:\\s*768px").find((body) =>
+      body.includes(".catalogue-sort ul"),
+    );
+    expect(desktop, "desktop wrap override missing").toBeTruthy();
+    expect(desktop).toMatch(/flex-wrap:\s*wrap/);
+    expect(desktop).toMatch(/overflow-x:\s*visible/);
+    const desktopDecl = declarations(desktop ?? "");
+    expect(normalize(desktopDecl["padding-inline"] ?? "")).toBe("0");
+    expect(normalize(desktopDecl["margin-inline"] ?? "")).toBe("0");
   });
 });

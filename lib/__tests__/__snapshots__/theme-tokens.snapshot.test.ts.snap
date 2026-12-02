@@ -62,6 +62,7 @@ exports[`theme token snapshots > matches the Tailwind alias block 1`] = `
   "--shadow-lift": "var(--elevation-lift)",
   "--shadow-panel": "var(--elevation-panel)",
   "--shadow-soft": "var(--elevation-soft)",
+  "--spacing-atelier-head": "var(--atelier-head-h)",
 }
 `;
 
@@ -77,6 +78,7 @@ exports[`theme token snapshots > matches the resolved dark-theme tokens 1`] = `
   "--action-foreground": "#0c1311",
   "--action-hover": "#d8fa9a",
   "--announcement-h": "2.25rem",
+  "--atelier-head-h": "4.5rem",
   "--background": "#0c1311",
   "--border": "rgba(255, 255, 255, 0.09)",
   "--card": "#121c18",
@@ -148,6 +150,7 @@ exports[`theme token snapshots > matches the resolved light-theme tokens 1`] = `
   "--action-foreground": "#101a17",
   "--action-hover": "#d8fa9a",
   "--announcement-h": "2.25rem",
+  "--atelier-head-h": "4.5rem",
   "--background": "#f5faf8",
   "--border": "rgba(23, 53, 42, 0.12)",
   "--card": "rgba(255, 255, 255, 0.72)",

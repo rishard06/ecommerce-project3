@@ -45,3 +45,46 @@ describe("CategorySidebar snapshot", () => {
     expect(container.innerHTML).toMatchSnapshot();
   });
 });
+
+describe("CategorySidebar list view", () => {
+  const categories = [
+    { slug: "office", name: "Office" },
+    { slug: "textiles", name: "Textiles" },
+  ];
+
+  it("appends view=list to the All and category chips", () => {
+    const { getByRole } = render(
+      <CategorySidebar
+        categories={categories}
+        currentCategory="office"
+        currentView="list"
+      />,
+    );
+
+    expect(getByRole("link", { name: "All" }).getAttribute("href")).toBe(
+      "/products?skip=0&view=list",
+    );
+    expect(getByRole("link", { name: "Office" }).getAttribute("href")).toBe(
+      "/products?category=office&skip=0&view=list",
+    );
+    expect(getByRole("link", { name: "Textiles" }).getAttribute("href")).toBe(
+      "/products?category=textiles&skip=0&view=list",
+    );
+  });
+
+  it("keeps today's exact hrefs when no view is passed", () => {
+    const { getByRole } = render(
+      <CategorySidebar categories={categories} currentCategory="office" />,
+    );
+
+    expect(getByRole("link", { name: "All" }).getAttribute("href")).toBe(
+      "/products?skip=0",
+    );
+    expect(getByRole("link", { name: "Office" }).getAttribute("href")).toBe(
+      "/products?category=office&skip=0",
+    );
+    expect(getByRole("link", { name: "Textiles" }).getAttribute("href")).toBe(
+      "/products?category=textiles&skip=0",
+    );
+  });
+});

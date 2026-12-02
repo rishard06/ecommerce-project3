@@ -20,7 +20,8 @@ import { formatCents } from "@/lib/money";
  * `featured` keeps the homepage bento's 2x2 bestseller tile untouched. The
  * default branch is the catalogue card: 4:3 media, numbered corner, display
  * title, and a footer with the price and a single add action. The gallery
- * hero can split media and copy horizontally at `lg`, so the 7/12 opening
+ * hero can split media and copy horizontally at 1080px (the mockup's own
+ * card-internal breakpoint, not Tailwind's `lg`), so the 7/12 opening
  * spread stays tall enough to lead without becoming a full-screen block.
  * Only the hero card spends lime on its CTA, so the accent stays inside its
  * per-viewport budget.
@@ -56,8 +57,11 @@ export default function ProductCard({
   index?: number;
   /** Editorial scale inside the asymmetric gallery. */
   emphasis?: "hero" | "feature";
-  /** Stacks media over copy; the gallery hero splits horizontally at `lg`. */
-  layout?: "vertical" | "horizontal";
+  /**
+   * Stacks media over copy. `horizontal` is the gallery hero split at 1080px;
+   * `list` is the index row split at 681px with a fixed thumbnail.
+   */
+  layout?: "vertical" | "horizontal" | "list";
   /** Marks the LCP image: eager + high fetch priority. */
   preload?: boolean;
   /** Override the responsive `sizes` for rails or a full-width hero slot. */
@@ -90,18 +94,30 @@ export default function ProductCard({
   const isHero = emphasis === "hero";
   const isFeature = emphasis === "feature";
   const isHorizontal = layout === "horizontal";
+  const isList = layout === "list";
+  // Mockup panels: the media recess alternates panel/panel-2 by list position
+  // parity, anchored to the hero so adjacent cards never share a tone. Cards
+  // rendered outside the numbered gallery (no index) keep the original
+  // panel-2 recess.
+  const mediaTone =
+    !isHero && typeof index === "number" && index % 2 === 0
+      ? "bg-panel"
+      : "bg-panel-2";
   // Match the rendered slot width so the browser never downloads a 33vw
   // asset for the 7/12 hero (or vice versa). The horizontal hero's media is
-  // 55% of the card, so its slice is roughly 32vw at the 1240px measure.
+  // 52% of the card and only splits from 1080px; a list row is a fixed
+  // thumbnail (clamp 9-15rem) that splits from 681px.
   const responsiveSizes =
     imageSizes ??
-    (isHorizontal
-      ? "(min-width: 1288px) 400px, (min-width: 1024px) 32vw, (min-width: 768px) 100vw, 100vw"
-      : isHero
-        ? "(min-width: 1024px) 58vw, (min-width: 768px) 100vw, 100vw"
-        : isFeature
-          ? "(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
-          : "(min-width: 1024px) 31vw, (min-width: 768px) 50vw, 100vw");
+    (isList
+      ? "(min-width: 1288px) 240px, (min-width: 681px) 18vw, 100vw"
+      : isHorizontal
+        ? "(min-width: 1288px) 400px, (min-width: 1080px) 32vw, (min-width: 768px) 100vw, 100vw"
+        : isHero
+          ? "(min-width: 1024px) 58vw, (min-width: 768px) 100vw, 100vw"
+          : isFeature
+            ? "(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
+            : "(min-width: 1024px) 31vw, (min-width: 768px) 50vw, 100vw");
 
   function addToCart(): boolean {
     if (!session) {
@@ -266,11 +282,14 @@ export default function ProductCard({
       className={cn(
         "catalogue-card group relative flex h-full min-w-0 flex-col overflow-clip rounded-[1.25rem] border border-line bg-panel",
         isHero && "bg-panel-2",
-        isHorizontal && "lg:grid lg:grid-cols-[1.1fr_0.9fr]",
+        isHorizontal &&
+          "min-[1080px]:grid min-[1080px]:grid-cols-[1.04fr_0.96fr]",
+        isList &&
+          "min-[681px]:grid min-[681px]:grid-cols-[clamp(9rem,18vw,15rem)_minmax(0,1fr)]",
         !prefersReducedMotion &&
           "transition-[border-color,box-shadow] duration-300 ease-out-quart hover:border-line-strong hover:shadow-lift",
       )}
-      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+      whileHover={prefersReducedMotion ? undefined : { y: -3 }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
       transition={prefersReducedMotion ? undefined : spring.smooth}
     >
@@ -281,16 +300,22 @@ export default function ProductCard({
       />
 
       <div
+        data-card-media="true"
         className={cn(
-          "relative overflow-clip border-b border-line bg-panel-2",
-          isHorizontal && "lg:min-h-[25rem] lg:border-r lg:border-b-0",
+          "relative overflow-clip border-b border-line p-2",
+          mediaTone,
+          isHorizontal &&
+            "min-[1080px]:min-h-[25rem] min-[1080px]:border-r min-[1080px]:border-b-0 min-[1080px]:p-3",
+          isList &&
+            "min-[681px]:border-r min-[681px]:border-b-0 min-[681px]:p-3",
         )}
       >
         <Link
           href={productHref}
           className={cn(
             "pointer-events-none block",
-            isHorizontal && "lg:absolute lg:inset-0",
+            isHorizontal && "min-[1080px]:absolute min-[1080px]:inset-0",
+            isList && "min-[681px]:absolute min-[681px]:inset-0",
           )}
           aria-hidden="true"
           tabIndex={-1}
@@ -306,10 +331,11 @@ export default function ProductCard({
             loading={preload ? "eager" : "lazy"}
             fetchPriority={preload ? "high" : undefined}
             className={cn(
-              "aspect-[4/3] w-full object-cover",
-              isHorizontal && "lg:aspect-auto lg:size-full",
+              "aspect-[4/3] w-full rounded-[1.25rem] object-cover",
+              isHorizontal && "min-[1080px]:aspect-auto min-[1080px]:size-full",
+              isList && "min-[681px]:aspect-auto min-[681px]:size-full",
               !prefersReducedMotion &&
-                "transition-transform duration-700 ease-out-quart group-hover:scale-[1.035]",
+                "transition-transform duration-300 ease-out-quart group-hover:scale-[1.035]",
             )}
           />
         </Link>
@@ -317,7 +343,7 @@ export default function ProductCard({
         {indexLabel && (
           <span
             aria-hidden="true"
-            className="absolute top-3 left-3 rounded-full border border-line-strong bg-panel/90 px-2.5 py-1 font-display text-xs leading-tight tracking-[0.1em] text-foreground backdrop-blur-sm"
+            className="absolute top-3 left-3 z-20 grid size-11 place-items-center rounded-full border border-line-strong bg-panel/90 font-display text-xs leading-none tracking-[0.1em] text-foreground backdrop-blur-sm"
           >
             {indexLabel}
           </span>
@@ -358,7 +384,8 @@ export default function ProductCard({
         <div
           className={cn(
             "pointer-events-none relative z-10 flex flex-1 flex-col px-4 pt-4 md:px-5 md:pt-5",
-            isHorizontal && "lg:justify-center",
+            isHorizontal && "min-[1080px]:justify-center",
+            isList && "min-[681px]:justify-center",
           )}
         >
           {(metaLabel || isPopular) && (
@@ -399,8 +426,8 @@ export default function ProductCard({
         <div className="pointer-events-none relative z-10 mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3.5 md:px-5 md:py-4">
           <span
             className={cn(
-              "font-display tabular-nums tracking-[0.005em] text-gray-primary",
-              isHero ? "text-2xl" : "text-[1.1875rem]",
+              "font-display tabular-nums tracking-[0.005em] text-accent-text",
+              isHero ? "text-[1.75rem]" : "text-[1.5rem]",
             )}
           >
             {formatCents(priceCents)}
@@ -474,7 +501,7 @@ export default function ProductCard({
             <h2 className="font-display text-[clamp(1.75rem,3vw,2.75rem)] leading-none tracking-[-0.03em] text-gray-primary">
               {title}
             </h2>
-            <p className="font-display text-2xl tabular-nums text-gray-primary">
+            <p className="font-display text-2xl tabular-nums text-accent-text">
               {formatCents(priceCents)}
             </p>
             <p className="text-[0.9375rem] leading-relaxed text-ink-2">{description}</p>

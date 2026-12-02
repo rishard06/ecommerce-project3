@@ -29,6 +29,10 @@
      pulls up by their sum so its background starts at viewport top. */
   --announcement-h: 2.25rem;
   --nav-h: 3.5rem;
+  /* Atelier route chrome (products only): exact height of the no-wrap sticky
+     header. The filter bar's sticky offset and `#catalogue` scroll margin read
+     this token, never `--nav-h` (which belongs to the old NavBar). */
+  --atelier-head-h: 4.5rem;
 
   /* ---- Surfaces -------------------------------------------------------- */
   --panel: #121c18;
@@ -143,6 +147,8 @@
   --background: #0c1311;
   --foreground: #f1f7f3;
 
+  --atelier-head-h: 4.5rem;
+
   --panel: #121c18;
   --panel-2: #16221d;
   --line: rgba(255, 255, 255, 0.09);
@@ -217,6 +223,8 @@
     --background: #f5faf8;
     --foreground: #101a17;
 
+    --atelier-head-h: 4.5rem;
+
     --panel: #ffffff;
     --panel-2: #eef4f1;
     --line: rgba(23, 53, 42, 0.12);
@@ -281,6 +289,16 @@
   }
 }
 
+/* Mockup step: the atelier header is 4rem at <=680px. Written after the token
+   blocks (and with the light block's selector) so it wins in both themes. */
+@media (max-width: 680px) {
+  :root,
+  :root:not(.dark),
+  .dark {
+    --atelier-head-h: 4rem;
+  }
+}
+
 /*
  * Progressive enhancement: one declaration per token that follows the used
  * `color-scheme` (OS preference, or the `.dark` class). Browsers without
@@ -335,6 +353,7 @@
   --color-line-strong: var(--line-strong);
   --color-scrim: var(--scrim);
   --color-ink-2: var(--ink-2);
+  --spacing-atelier-head: var(--atelier-head-h);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-fraunces), Georgia, serif;
@@ -917,6 +936,59 @@
       );
   }
 
+  /*
+   * Atelier catalogue chrome. Additive: each utility is consumed by the
+   * products cards and sort row.
+   */
+
+  /*
+   * Sort row: one line that scrolls on narrow screens, then wraps from md.
+   * The nav utility caps the row to the toolbar, so the scroll container can
+   * never grow the page horizontally and no option lands at negative x.
+   * The 4px block padding gives focus rings room; the matching negative
+   * margin keeps the bar height unchanged.
+   */
+  .catalogue-sort ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-block: 4px;
+    margin-block: -4px;
+    padding-inline: 4px;
+    margin-inline: -4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .catalogue-sort ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .catalogue-sort ul {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      padding-block: 0;
+      margin-block: 0;
+      padding-inline: 0;
+      margin-inline: 0;
+    }
+  }
+
+  /*
+   * One hover driver per property: Framer owns the card lift (transform),
+   * while the Tailwind `scale` utility owns the media zoom. Only `scale`
+   * animates here, so lift and zoom cannot compound into ~1.07.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .catalogue-card {
+      transition: box-shadow 220ms var(--ease-out-quart);
+    }
+
+    .catalogue-card img {
+      transition: scale 300ms var(--ease-out-quart);
+    }
+  }
+
   @media (max-width: 980px) {
     .bento {
       grid-template-columns: repeat(2, 1fr);
@@ -1017,5 +1089,18 @@
     animation: none;
     opacity: 1;
     transform: none;
+  }
+
+  .catalogue-card,
+  .catalogue-card img {
+    transition: none;
+  }
+
+  .catalogue-card:hover,
+  .catalogue-card:hover img {
+    transform: none;
+    /* `!important` so the Tailwind group-hover scale cannot re-apply when the
+       reduced-motion class branch is left in the hydrated DOM. */
+    scale: 1 !important;
   }
 }
