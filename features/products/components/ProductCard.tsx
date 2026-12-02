@@ -20,7 +20,8 @@ import { formatCents } from "@/lib/money";
  * `featured` keeps the homepage bento's 2x2 bestseller tile untouched. The
  * default branch is the catalogue card: 4:3 media, numbered corner, display
  * title, and a footer with the price and a single add action. The gallery
- * hero can split media and copy horizontally at `lg`, so the 7/12 opening
+ * hero can split media and copy horizontally at 1080px (the mockup's own
+ * card-internal breakpoint, not Tailwind's `lg`), so the 7/12 opening
  * spread stays tall enough to lead without becoming a full-screen block.
  * Only the hero card spends lime on its CTA, so the accent stays inside its
  * per-viewport budget.
@@ -56,7 +57,7 @@ export default function ProductCard({
   index?: number;
   /** Editorial scale inside the asymmetric gallery. */
   emphasis?: "hero" | "feature";
-  /** Stacks media over copy; the gallery hero splits horizontally at `lg`. */
+  /** Stacks media over copy; the gallery hero splits horizontally at 1080px. */
   layout?: "vertical" | "horizontal";
   /** Marks the LCP image: eager + high fetch priority. */
   preload?: boolean;
@@ -90,13 +91,21 @@ export default function ProductCard({
   const isHero = emphasis === "hero";
   const isFeature = emphasis === "feature";
   const isHorizontal = layout === "horizontal";
+  // Mockup panels: the media recess alternates panel/panel-2 by list position
+  // parity, anchored to the hero so adjacent cards never share a tone. Cards
+  // rendered outside the numbered gallery (no index) keep the original
+  // panel-2 recess.
+  const mediaTone =
+    !isHero && typeof index === "number" && index % 2 === 0
+      ? "bg-panel"
+      : "bg-panel-2";
   // Match the rendered slot width so the browser never downloads a 33vw
   // asset for the 7/12 hero (or vice versa). The horizontal hero's media is
-  // 55% of the card, so its slice is roughly 32vw at the 1240px measure.
+  // 52% of the card and only splits from 1080px.
   const responsiveSizes =
     imageSizes ??
     (isHorizontal
-      ? "(min-width: 1288px) 400px, (min-width: 1024px) 32vw, (min-width: 768px) 100vw, 100vw"
+      ? "(min-width: 1288px) 400px, (min-width: 1080px) 32vw, (min-width: 768px) 100vw, 100vw"
       : isHero
         ? "(min-width: 1024px) 58vw, (min-width: 768px) 100vw, 100vw"
         : isFeature
@@ -265,8 +274,9 @@ export default function ProductCard({
     <motion.article
       className={cn(
         "catalogue-card group relative flex h-full min-w-0 flex-col overflow-clip rounded-[1.25rem] border border-line bg-panel",
-        (isHero || (typeof index === "number" && index % 2 === 0)) && "bg-panel-2",
-        isHorizontal && "lg:grid lg:grid-cols-[1.1fr_0.9fr]",
+        isHero && "bg-panel-2",
+        isHorizontal &&
+          "min-[1080px]:grid min-[1080px]:grid-cols-[1.04fr_0.96fr]",
         !prefersReducedMotion &&
           "transition-[border-color,box-shadow] duration-300 ease-out-quart hover:border-line-strong hover:shadow-lift",
       )}
@@ -281,16 +291,19 @@ export default function ProductCard({
       />
 
       <div
+        data-card-media="true"
         className={cn(
-          "relative overflow-clip border-b border-line bg-panel-2 p-2",
-          isHorizontal && "lg:min-h-[25rem] lg:border-r lg:border-b-0 lg:p-3",
+          "relative overflow-clip border-b border-line p-2",
+          mediaTone,
+          isHorizontal &&
+            "min-[1080px]:min-h-[25rem] min-[1080px]:border-r min-[1080px]:border-b-0 min-[1080px]:p-3",
         )}
       >
         <Link
           href={productHref}
           className={cn(
             "pointer-events-none block",
-            isHorizontal && "lg:absolute lg:inset-0",
+            isHorizontal && "min-[1080px]:absolute min-[1080px]:inset-0",
           )}
           aria-hidden="true"
           tabIndex={-1}
@@ -307,7 +320,7 @@ export default function ProductCard({
             fetchPriority={preload ? "high" : undefined}
             className={cn(
               "aspect-[4/3] w-full rounded-[1.25rem] object-cover",
-              isHorizontal && "lg:aspect-auto lg:size-full",
+              isHorizontal && "min-[1080px]:aspect-auto min-[1080px]:size-full",
               !prefersReducedMotion &&
                 "transition-transform duration-300 ease-out-quart group-hover:scale-[1.035]",
             )}
@@ -358,7 +371,7 @@ export default function ProductCard({
         <div
           className={cn(
             "pointer-events-none relative z-10 flex flex-1 flex-col px-4 pt-4 md:px-5 md:pt-5",
-            isHorizontal && "lg:justify-center",
+            isHorizontal && "min-[1080px]:justify-center",
           )}
         >
           {(metaLabel || isPopular) && (

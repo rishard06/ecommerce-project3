@@ -140,18 +140,28 @@ describe("ProductCard tactile feedback", () => {
 });
 
 describe("ProductCard gallery layout", () => {
-  it("splits the hero into media and copy at lg", () => {
+  it("splits the hero and the single-result card horizontally at 1080", () => {
     const { container } = render(
       <ProductCard {...PRODUCT} emphasis="hero" layout="horizontal" />,
     );
 
-    expect(cardMotionProps().className).toContain(
-      "lg:grid-cols-[1.1fr_0.9fr]",
-    );
+    // R-1080: the card-internal split starts at 1080, not Tailwind's lg
+    // (1024). Grid spans stay keyed at 981 (Task 4 owns those).
+    const card = cardMotionProps().className;
+    expect(card).toContain("min-[1080px]:grid");
+    expect(card).toContain("min-[1080px]:grid-cols-[1.04fr_0.96fr]");
+    expect(card).not.toContain("lg:grid");
+    expect(card).not.toContain("lg:grid-cols");
+
+    const media = container.querySelector('[data-card-media="true"]');
+    expect(media?.className).toContain("min-[1080px]:min-h-[25rem]");
+    expect(media?.className).toContain("min-[1080px]:border-r");
+    expect(media?.className).not.toContain("lg:min-h-[25rem]");
 
     const image = container.querySelector("img");
     expect(image?.className).toContain("aspect-[4/3]");
-    expect(image?.className).toContain("lg:size-full");
+    expect(image?.className).toContain("min-[1080px]:size-full");
+    expect(image?.className).not.toContain("lg:size-full");
   });
 });
 
@@ -226,6 +236,34 @@ describe("ProductCard atelier anatomy", () => {
     expect(cardMotionProps().className).toMatch(/(^|\s)bg-panel(\s|$)/);
   });
 
+  it("alternates the media panel tone by list position parity", () => {
+    const second = render(<ProductCard {...PRODUCT} index={2} />);
+    const secondMedia = second.container.querySelector(
+      '[data-card-media="true"]',
+    );
+    // Even position: neutral panel.
+    expect(secondMedia?.className).toMatch(/(^|\s)bg-panel(\s|$)/);
+    second.unmount();
+
+    const third = render(<ProductCard {...PRODUCT} index={3} />);
+    const thirdMedia = third.container.querySelector(
+      '[data-card-media="true"]',
+    );
+    // Odd position: raised panel-2, so adjacent cards alternate.
+    expect(thirdMedia?.className).toMatch(/(^|\s)bg-panel-2(\s|$)/);
+    // The card body stays the neutral surface; only the media panel shifts.
+    expect(cardMotionProps().className).toMatch(/(^|\s)bg-panel(\s|$)/);
+    third.unmount();
+
+    // The hero always leads on panel-2, whatever its parity.
+    const hero = render(
+      <ProductCard {...PRODUCT} index={1} emphasis="hero" />,
+    );
+    const heroMedia = hero.container.querySelector('[data-card-media="true"]');
+    expect(heroMedia?.className).toMatch(/(^|\s)bg-panel-2(\s|$)/);
+    expect(cardMotionProps().className).toMatch(/(^|\s)bg-panel-2(\s|$)/);
+  });
+
   it("sizes the index pill, heart and quick-view pill at 44px", () => {
     const { getByText, getByRole } = render(<ProductCard {...ANATOMY} />);
 
@@ -268,6 +306,7 @@ describe("ProductCard atelier anatomy", () => {
       getByRole("button", { name: `Add ${PRODUCT.title} to cart` }).className,
     ).toContain("size-11");
     expect(container.querySelectorAll('[role="radio"], [data-swatch]').length).toBe(0);
+    expect(container.textContent).not.toMatch(/specs|finish|swatch/i);
   });
 
   it("gives the hero a larger title and price", () => {
