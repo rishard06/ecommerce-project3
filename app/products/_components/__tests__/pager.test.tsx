@@ -18,6 +18,13 @@ describe("Pager", () => {
     expect(screen.getByText("Page 2 of 3")).toBeTruthy();
   });
 
+  it("never renders NaN or Infinity pages for a non-positive limit", () => {
+    render(<Pager total={45} skip={0} limit={0} baseParams={{}} />);
+
+    expect(screen.getByText("Page 1 of 45")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
+  });
+
   it("reports a single page when the catalogue is empty", () => {
     render(<Pager total={0} skip={0} limit={20} baseParams={{}} />);
 
@@ -109,6 +116,14 @@ describe("EmptyState", () => {
     expect(screen.getByText("No products found for “bowl”.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "View all products" }).getAttribute("href")).toBe(
       "/products",
+    );
+  });
+
+  it("keeps the list view on the reset link in list mode", () => {
+    render(<EmptyState kind="category" currentView="list" />);
+
+    expect(screen.getByRole("link", { name: "View all products" }).getAttribute("href")).toBe(
+      "/products?view=list",
     );
   });
 

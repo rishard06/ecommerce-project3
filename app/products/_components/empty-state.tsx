@@ -4,14 +4,17 @@ interface EmptyStateProps {
   kind: "category" | "search";
   /** The search term, shown in the search copy. */
   query?: string;
+  /** Grid is the URL-less default; list is carried through the reset. */
+  currentView?: "list";
 }
 
 /**
- * Empty listing state. The reset link is a full reset to the bare catalogue
- * (`/products`), so it drops every filter, sort, and view. No h1 here: the
- * masthead owns the page heading.
+ * Empty listing state. The reset link clears every filter and sort, but keeps
+ * the list view when it is active (R5), so grid resets to bare `/products`
+ * and list resets to `/products?view=list`. No h1 here: the masthead owns the
+ * page heading.
  */
-export function EmptyState({ kind, query }: EmptyStateProps) {
+export function EmptyState({ kind, query, currentView }: EmptyStateProps) {
   const message =
     kind === "search"
       ? query
@@ -28,7 +31,7 @@ export function EmptyState({ kind, query }: EmptyStateProps) {
         {message}
       </p>
       <Link
-        href="/products"
+        href={currentView === "list" ? "/products?view=list" : "/products"}
         className="press mt-2 inline-flex min-h-12 items-center rounded-full bg-action px-5 text-[0.6875rem] font-semibold tracking-[0.12em] text-action-foreground uppercase hover:bg-action-hover"
       >
         View all products

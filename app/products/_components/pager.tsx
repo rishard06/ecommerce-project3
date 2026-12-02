@@ -31,12 +31,15 @@ const controlDisabled =
  * Previous/Next pager. Previous and Next keep category, q, sort, and list view,
  * and always write the skip offset. Only Next can carry the caller's cursor.
  */
-export function Pager({ total, skip, limit, shown = limit, nextCursor, baseParams }: PagerProps) {
-  const page = Math.floor(skip / limit) + 1;
-  const pages = Math.max(1, Math.ceil(total / limit));
+export function Pager({ total, skip, limit, shown, nextCursor, baseParams }: PagerProps) {
+  // A non-finite or non-positive limit would divide by zero; treat it as 1.
+  const pageSize = Number.isFinite(limit) && limit > 0 ? limit : 1;
+  const page = Math.floor(skip / pageSize) + 1;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
   const hasPrevious = skip > 0;
-  const hasNext = skip + limit < total;
-  const progress = total > 0 ? Math.min(100, ((skip + shown) * 100) / total) : 0;
+  const hasNext = skip + pageSize < total;
+  const loaded = shown ?? pageSize;
+  const progress = total > 0 ? Math.min(100, ((skip + loaded) * 100) / total) : 0;
 
   const hrefFor = (nextSkip: number, cursor?: string) => {
     const query = new URLSearchParams();
@@ -74,7 +77,7 @@ export function Pager({ total, skip, limit, shown = limit, nextCursor, baseParam
       <div className="flex items-center gap-2">
         {hasPrevious ? (
           <Link
-            href={hrefFor(skip - limit)}
+            href={hrefFor(skip - pageSize)}
             className={cn(controlBase, controlEnabled)}
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
@@ -89,7 +92,7 @@ export function Pager({ total, skip, limit, shown = limit, nextCursor, baseParam
 
         {hasNext ? (
           <Link
-            href={hrefFor(skip + limit, nextCursor)}
+            href={hrefFor(skip + pageSize, nextCursor)}
             className={cn(controlBase, controlEnabled)}
           >
             Next
