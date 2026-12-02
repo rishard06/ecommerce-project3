@@ -13,6 +13,8 @@ const FOOTER_LINKS = [
   { label: "FAQ", href: "/faq" },
   { label: "Terms", href: "/terms" },
   { label: "Privacy", href: "/privacy" },
+  { label: "Account", href: "/account" },
+  { label: "Orders", href: "/orders" },
 ] as const;
 
 /**

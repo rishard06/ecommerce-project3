@@ -72,7 +72,7 @@ describe("AtelierHeader", () => {
     );
     expect(screen.getByRole("link", { name: "Newest" })).toHaveAttribute(
       "href",
-      "/products?sort=newest",
+      "/products?sort=newest&skip=0",
     );
     expect(
       screen.getByRole("link", { name: "Search the catalogue" }),
@@ -96,7 +96,7 @@ describe("AtelierHeader", () => {
 
     expect(screen.getByRole("link", { name: "Newest" })).toHaveAttribute(
       "href",
-      "/products?view=list&sort=newest",
+      "/products?view=list&sort=newest&skip=0",
     );
   });
 
@@ -194,13 +194,16 @@ describe("AtelierFooter", () => {
       ["FAQ", "/faq"],
       ["Terms", "/terms"],
       ["Privacy", "/privacy"],
+      ["Account", "/account"],
+      ["Orders", "/orders"],
     ]);
   });
 
   it("keeps the wordmark decorative and the production copyright line", () => {
     const { container } = render(<AtelierFooter />);
 
-    const wordmark = container.querySelector('[aria-hidden="true"]');
+    const wordmark = container.querySelector(".wordmark");
+    expect(wordmark).toHaveAttribute("aria-hidden", "true");
     expect(wordmark?.textContent).toBe("tended.");
 
     expect(

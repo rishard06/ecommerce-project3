@@ -55,7 +55,7 @@ export function AtelierHeader({ currentView }: AtelierHeaderProps) {
             </li>
             <li>
               <Link
-                href={listingHref("/products?sort=newest", currentView)}
+                href={listingHref("/products?sort=newest&skip=0", currentView)}
                 className="inline-flex min-h-11 items-center rounded-full px-3 text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase transition-colors hover:text-foreground"
               >
                 Newest
