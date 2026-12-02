@@ -2,6 +2,14 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock("@/lib/auth-client", () => ({
+  useSession: () => ({ data: null, isPending: false }),
+}));
+
 /**
  * Task 10 guard: cursor links are emitted only when
  * `PRODUCTS_CURSOR_PAGINATION=1`. With the flag off every href is exactly the
