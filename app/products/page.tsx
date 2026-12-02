@@ -292,6 +292,7 @@ export default async function ProductsPage({
                 <CategorySidebar
                   categories={categories}
                   currentCategory={currentCategory}
+                  currentView={listView ? "list" : undefined}
                 />
               </div>
               <div className="order-1 flex w-full min-w-0 flex-wrap items-center justify-end gap-2 min-[1181px]:order-2 min-[1181px]:w-auto min-[1181px]:flex-nowrap">

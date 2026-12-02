@@ -44,7 +44,19 @@ vi.mock("@/features/products/components/ProductCard", () => ({
 }));
 
 vi.mock("@/features/products/components/CategorySidebar", () => ({
-  CategorySidebar: () => <aside data-testid="category-sidebar" />,
+  CategorySidebar: ({
+    currentCategory,
+    currentView,
+  }: {
+    currentCategory?: string;
+    currentView?: "list";
+  }) => (
+    <aside
+      data-testid="category-sidebar"
+      data-category={currentCategory}
+      data-view={currentView}
+    />
+  ),
 }));
 
 import ProductsPage from "./page";
@@ -166,6 +178,21 @@ describe("atelier chrome", () => {
     ).filter((node) => /Showing/i.test(node.textContent ?? ""));
     expect(resultsRegions).toHaveLength(1);
     expect(resultsRegion().textContent).toMatch(/21–22 of 42/);
+  });
+
+  it("passes the list view into the category rail (R6)", async () => {
+    await renderPage({ view: "list", category: "office" });
+
+    const rail = screen.getByTestId("category-sidebar");
+    expect(rail.getAttribute("data-view")).toBe("list");
+    expect(rail.getAttribute("data-category")).toBe("office");
+  });
+
+  it("leaves the category rail view-less in grid mode", async () => {
+    await renderPage();
+
+    const rail = screen.getByTestId("category-sidebar");
+    expect(rail.getAttribute("data-view")).toBeNull();
   });
 
   it("passes the list view into the header nav (R5)", async () => {
