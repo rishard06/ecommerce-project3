@@ -108,6 +108,11 @@ describe("AtelierHeader", () => {
     expect(row?.className).toContain("flex-nowrap");
     expect(row?.className).not.toContain("flex-wrap");
 
+    // Below md the brand and four 44px tools outgrow the row, so it scrolls
+    // horizontally with the scrollbar hidden: both keep account reachable at 320.
+    expect(row?.className).toContain("max-md:overflow-x-auto");
+    expect(row?.className).toContain("max-md:no-scrollbar");
+
     // 44px targets on every control.
     expect(
       screen.getByRole("link", { name: "Search the catalogue" }).className,

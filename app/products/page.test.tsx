@@ -168,7 +168,14 @@ describe("atelier chrome", () => {
     const { container } = await renderPage();
 
     expect(screen.getByLabelText("Announcement")).toBeDefined();
-    expect(container.querySelector("header")).not.toBeNull();
+    // Match the sticky atelier chrome, not any <header>: the masthead header
+    // inside <main> matches querySelector("header") and even role="banner",
+    // and the footer repeats the brand link.
+    const atelierHeader = container.querySelector("header.sticky");
+    expect(atelierHeader).not.toBeNull();
+    expect(
+      atelierHeader?.querySelector('a[aria-label="tended. home"]'),
+    ).not.toBeNull();
     expect(
       screen.getByRole("heading", { name: /made to be kept/i }),
     ).toBeDefined();
