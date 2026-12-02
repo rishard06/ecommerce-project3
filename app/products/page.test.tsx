@@ -26,17 +26,20 @@ vi.mock("@/features/products/components/ProductCard", () => ({
     isPopular,
     emphasis,
     index,
+    layout,
   }: {
     slug: string;
     isPopular?: boolean;
     emphasis?: string;
     index?: number;
+    layout?: string;
   }) => (
     <a
       href={`/products/${slug}`}
       data-testid={`card-${slug}`}
       data-emphasis={emphasis}
       data-index={index}
+      data-layout={layout}
     >
       {isPopular ? `${slug} (popular)` : slug}
     </a>
@@ -580,6 +583,8 @@ describe("view mode", () => {
       expect(cardItem(slug).className).not.toContain("min-[981px]:col-span-");
       // No hero/feature scale in the index view.
       expect(screen.getByTestId(`card-${slug}`).getAttribute("data-emphasis")).toBeNull();
+      // Every list row gets the 681-gated horizontal treatment.
+      expect(screen.getByTestId(`card-${slug}`).getAttribute("data-layout")).toBe("list");
     }
 
     const items = within(galleryList("p1")).getAllByRole("listitem");
@@ -770,6 +775,9 @@ describe("sort control", () => {
     // Browse layout: hero 7 / feature 5 and the note after the sixth object.
     expect(cardItem("p1").className).toContain("min-[981px]:col-span-7");
     expect(cardItem("p2").className).toContain("min-[981px]:col-span-5");
+    // Only the grid hero gets the horizontal split; the rest stack.
+    expect(screen.getByTestId("card-p1").getAttribute("data-layout")).toBe("horizontal");
+    expect(screen.getByTestId("card-p2").getAttribute("data-layout")).toBeNull();
     const items = within(galleryList("p1")).getAllByRole("listitem");
     const note = fieldNoteItem("p1");
     expect(note).toBeDefined();

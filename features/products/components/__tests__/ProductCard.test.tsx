@@ -189,6 +189,30 @@ describe("ProductCard gallery layout", () => {
     expect(image?.className).toContain("aspect-[4/3]");
     expect(image?.className).toContain("min-[1080px]:size-full");
     expect(image?.className).not.toContain("lg:size-full");
+    expect(card).not.toContain("min-[681px]:grid");
+  });
+
+  it("splits list rows horizontally at 681 with a fixed thumbnail", () => {
+    const { container } = render(
+      <ProductCard {...PRODUCT} index={3} layout="list" />,
+    );
+
+    const card = cardMotionProps().className;
+    expect(card).toContain("min-[681px]:grid");
+    expect(card).toContain(
+      "min-[681px]:grid-cols-[clamp(9rem,18vw,15rem)_minmax(0,1fr)]",
+    );
+    expect(card).not.toContain("min-[1080px]:grid");
+    expect(card).not.toContain("min-[1080px]:grid-cols");
+
+    const media = container.querySelector('[data-card-media="true"]');
+    expect(media?.className).toContain("min-[681px]:border-r");
+    expect(media?.className).toContain("min-[681px]:border-b-0");
+    expect(media?.className).not.toContain("min-[1080px]:min-h-[25rem]");
+
+    const image = container.querySelector("img");
+    expect(image?.className).toContain("min-[681px]:size-full");
+    expect(image?.className).not.toContain("min-[1080px]:size-full");
   });
 });
 

@@ -57,8 +57,11 @@ export default function ProductCard({
   index?: number;
   /** Editorial scale inside the asymmetric gallery. */
   emphasis?: "hero" | "feature";
-  /** Stacks media over copy; the gallery hero splits horizontally at 1080px. */
-  layout?: "vertical" | "horizontal";
+  /**
+   * Stacks media over copy. `horizontal` is the gallery hero split at 1080px;
+   * `list` is the index row split at 681px with a fixed thumbnail.
+   */
+  layout?: "vertical" | "horizontal" | "list";
   /** Marks the LCP image: eager + high fetch priority. */
   preload?: boolean;
   /** Override the responsive `sizes` for rails or a full-width hero slot. */
@@ -91,6 +94,7 @@ export default function ProductCard({
   const isHero = emphasis === "hero";
   const isFeature = emphasis === "feature";
   const isHorizontal = layout === "horizontal";
+  const isList = layout === "list";
   // Mockup panels: the media recess alternates panel/panel-2 by list position
   // parity, anchored to the hero so adjacent cards never share a tone. Cards
   // rendered outside the numbered gallery (no index) keep the original
@@ -101,16 +105,19 @@ export default function ProductCard({
       : "bg-panel-2";
   // Match the rendered slot width so the browser never downloads a 33vw
   // asset for the 7/12 hero (or vice versa). The horizontal hero's media is
-  // 52% of the card and only splits from 1080px.
+  // 52% of the card and only splits from 1080px; a list row is a fixed
+  // thumbnail (clamp 9-15rem) that splits from 681px.
   const responsiveSizes =
     imageSizes ??
-    (isHorizontal
-      ? "(min-width: 1288px) 400px, (min-width: 1080px) 32vw, (min-width: 768px) 100vw, 100vw"
-      : isHero
-        ? "(min-width: 1024px) 58vw, (min-width: 768px) 100vw, 100vw"
-        : isFeature
-          ? "(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
-          : "(min-width: 1024px) 31vw, (min-width: 768px) 50vw, 100vw");
+    (isList
+      ? "(min-width: 1288px) 240px, (min-width: 681px) 18vw, 100vw"
+      : isHorizontal
+        ? "(min-width: 1288px) 400px, (min-width: 1080px) 32vw, (min-width: 768px) 100vw, 100vw"
+        : isHero
+          ? "(min-width: 1024px) 58vw, (min-width: 768px) 100vw, 100vw"
+          : isFeature
+            ? "(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
+            : "(min-width: 1024px) 31vw, (min-width: 768px) 50vw, 100vw");
 
   function addToCart(): boolean {
     if (!session) {
@@ -277,6 +284,8 @@ export default function ProductCard({
         isHero && "bg-panel-2",
         isHorizontal &&
           "min-[1080px]:grid min-[1080px]:grid-cols-[1.04fr_0.96fr]",
+        isList &&
+          "min-[681px]:grid min-[681px]:grid-cols-[clamp(9rem,18vw,15rem)_minmax(0,1fr)]",
         !prefersReducedMotion &&
           "transition-[border-color,box-shadow] duration-300 ease-out-quart hover:border-line-strong hover:shadow-lift",
       )}
@@ -297,6 +306,8 @@ export default function ProductCard({
           mediaTone,
           isHorizontal &&
             "min-[1080px]:min-h-[25rem] min-[1080px]:border-r min-[1080px]:border-b-0 min-[1080px]:p-3",
+          isList &&
+            "min-[681px]:border-r min-[681px]:border-b-0 min-[681px]:p-3",
         )}
       >
         <Link
@@ -304,6 +315,7 @@ export default function ProductCard({
           className={cn(
             "pointer-events-none block",
             isHorizontal && "min-[1080px]:absolute min-[1080px]:inset-0",
+            isList && "min-[681px]:absolute min-[681px]:inset-0",
           )}
           aria-hidden="true"
           tabIndex={-1}
@@ -321,6 +333,7 @@ export default function ProductCard({
             className={cn(
               "aspect-[4/3] w-full rounded-[1.25rem] object-cover",
               isHorizontal && "min-[1080px]:aspect-auto min-[1080px]:size-full",
+              isList && "min-[681px]:aspect-auto min-[681px]:size-full",
               !prefersReducedMotion &&
                 "transition-transform duration-300 ease-out-quart group-hover:scale-[1.035]",
             )}
@@ -372,6 +385,7 @@ export default function ProductCard({
           className={cn(
             "pointer-events-none relative z-10 flex flex-1 flex-col px-4 pt-4 md:px-5 md:pt-5",
             isHorizontal && "min-[1080px]:justify-center",
+            isList && "min-[681px]:justify-center",
           )}
         >
           {(metaLabel || isPopular) && (

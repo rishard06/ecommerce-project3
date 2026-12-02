@@ -942,10 +942,33 @@
    */
 
   /*
-   * Sort row: the wrap behaviour lives on the nav utility, not on arbitrary
-   * child variants. The row wraps at every width; on narrow screens the nav's
-   * `max-w-full` caps it to the toolbar so no option can overflow off-screen.
+   * Sort row: one line that scrolls on narrow screens, then wraps from md.
+   * The nav utility caps the row to the toolbar, so the scroll container can
+   * never grow the page horizontally and no option lands at negative x.
+   * The 4px block padding gives focus rings room; the matching negative
+   * margin keeps the bar height unchanged.
    */
+  .catalogue-sort ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-block: 4px;
+    margin-block: -4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .catalogue-sort ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .catalogue-sort ul {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      padding-block: 0;
+      margin-block: 0;
+    }
+  }
 
   /*
    * One hover driver per property: Framer owns the card lift (transform),

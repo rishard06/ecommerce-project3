@@ -52,7 +52,7 @@ export function BagLink() {
     <Link
       href="/cart"
       aria-label={`Cart, ${count} items`}
-      className={`${TOOL_CLASS} gap-2 px-3`}
+      className={`${TOOL_CLASS} min-w-11 gap-2 px-3`}
     >
       <ShoppingBagIcon className="size-[17px]" aria-hidden="true" />
       {/* Mockup: hide the "Bag" label only at <=420px; icon + count stay. */}

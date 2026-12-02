@@ -126,6 +126,10 @@ describe("AtelierHeader", () => {
     expect(screen.getByRole("link", { name: /favorites/i }).className).toContain(
       "size-11",
     );
+    // Icon-only at <=420px, so width needs its own 44px floor.
+    expect(screen.getByRole("link", { name: /cart/i }).className).toContain(
+      "min-w-11",
+    );
   });
 
   it("renders live favourite and bag counts from the stores", () => {

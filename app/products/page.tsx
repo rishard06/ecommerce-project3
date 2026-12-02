@@ -398,9 +398,11 @@ export default async function ProductsPage({
                           index={position + 1}
                           emphasis={emphasis}
                           layout={
-                            !flatView && position === 0
-                              ? "horizontal"
-                              : undefined
+                            listView
+                              ? "list"
+                              : !flatView && position === 0
+                                ? "horizontal"
+                                : undefined
                           }
                           imageSizes={
                             !flatView &&
