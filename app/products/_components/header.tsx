@@ -2,6 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { SearchIcon } from "lucide-react";
 
+import Search from "@/components/layout/Search";
+import UserAction from "@/components/layout/UserAction";
+
 import { BagLink, FavoritesLink } from "./header-counts";
 
 type AtelierView = "list";
@@ -64,6 +67,10 @@ export function AtelierHeader({ currentView }: AtelierHeaderProps) {
           </ul>
         </nav>
 
+        <div className="min-w-0 flex-[1_1_9rem] max-w-md">
+          <Search />
+        </div>
+
         <div className="flex shrink-0 items-center gap-1">
           <Link
             href="/search"
@@ -74,6 +81,7 @@ export function AtelierHeader({ currentView }: AtelierHeaderProps) {
           </Link>
           <FavoritesLink />
           <BagLink />
+          <UserAction />
         </div>
       </div>
     </header>

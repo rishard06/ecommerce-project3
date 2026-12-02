@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useCartStore } from "@/lib/store/cart-store";
 import { useFavoritesStore } from "@/lib/store/favorites-store";
@@ -11,6 +11,14 @@ import { AtelierAnnouncement } from "../announcement";
 import { CraftBand } from "../craft-band";
 import { AtelierFooter } from "../footer";
 import { AtelierHeader } from "../header";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock("@/lib/auth-client", () => ({
+  useSession: () => ({ data: null, isPending: false }),
+}));
 
 afterEach(() => {
   cleanup();
@@ -123,6 +131,9 @@ describe("AtelierHeader", () => {
     expect(
       screen.getByRole("link", { name: "Search the catalogue" }).className,
     ).toContain("size-11");
+    expect(screen.getByRole("button", { name: "Sign in" }).className).toContain(
+      "size-11",
+    );
     expect(screen.getByRole("link", { name: /favorites/i }).className).toContain(
       "size-11",
     );
@@ -144,6 +155,18 @@ describe("AtelierHeader", () => {
     expect(
       screen.getByRole("link", { name: "Cart, 2 items" }),
     ).toBeInTheDocument();
+  });
+
+  it("mounts the shared search form and account control (FR1 parity)", () => {
+    render(<AtelierHeader />);
+
+    const search = screen.getByRole("search");
+    expect(search).toHaveAttribute("aria-label", "Product search");
+    expect(
+      within(search).getByRole("searchbox", { name: "Search products" }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 
   it("renders no demo-only nav items or copy", () => {
