@@ -29,6 +29,10 @@
      pulls up by their sum so its background starts at viewport top. */
   --announcement-h: 2.25rem;
   --nav-h: 3.5rem;
+  /* Atelier route chrome (products only): exact height of the no-wrap sticky
+     header. The filter bar's sticky offset and `#catalogue` scroll margin read
+     this token, never `--nav-h` (which belongs to the old NavBar). */
+  --atelier-head-h: 4.5rem;
 
   /* ---- Surfaces -------------------------------------------------------- */
   --panel: #121c18;
@@ -143,6 +147,8 @@
   --background: #0c1311;
   --foreground: #f1f7f3;
 
+  --atelier-head-h: 4.5rem;
+
   --panel: #121c18;
   --panel-2: #16221d;
   --line: rgba(255, 255, 255, 0.09);
@@ -217,6 +223,8 @@
     --background: #f5faf8;
     --foreground: #101a17;
 
+    --atelier-head-h: 4.5rem;
+
     --panel: #ffffff;
     --panel-2: #eef4f1;
     --line: rgba(23, 53, 42, 0.12);
@@ -281,6 +289,16 @@
   }
 }
 
+/* Mockup step: the atelier header is 4rem at <=680px. Written after the token
+   blocks (and with the light block's selector) so it wins in both themes. */
+@media (max-width: 680px) {
+  :root,
+  :root:not(.dark),
+  .dark {
+    --atelier-head-h: 4rem;
+  }
+}
+
 /*
  * Progressive enhancement: one declaration per token that follows the used
  * `color-scheme` (OS preference, or the `.dark` class). Browsers without
@@ -335,6 +353,7 @@
   --color-line-strong: var(--line-strong);
   --color-scrim: var(--scrim);
   --color-ink-2: var(--ink-2);
+  --spacing-atelier-head: var(--atelier-head-h);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-fraunces), Georgia, serif;
