@@ -111,6 +111,15 @@ function fieldNoteItem(slug: string): HTMLElement | undefined {
     .find((item) => item.textContent?.includes("On keeping"));
 }
 
+/** The filter bar's live results region (the page's results aria-live node). */
+function resultsRegion(): HTMLElement {
+  const region = Array.from(document.querySelectorAll("[aria-live]")).find(
+    (node) => /Showing/i.test(node.textContent ?? ""),
+  );
+  if (!region) throw new Error("no results live region");
+  return region as HTMLElement;
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.getCategories.mockResolvedValue([{ slug: "office", name: "Office" }]);
@@ -129,6 +138,47 @@ afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+describe("atelier chrome", () => {
+  it("mounts announcement, header, craft band and footer with no shop shell", async () => {
+    await renderPage();
+
+    expect(screen.getByLabelText("Announcement")).toBeDefined();
+    expect(screen.getByRole("navigation", { name: "Primary" })).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: /made to be kept/i }),
+    ).toBeDefined();
+    expect(screen.getByRole("navigation", { name: "Footer" })).toBeDefined();
+
+    // Shop-shell tells: the old announcement dismiss control and social links.
+    expect(screen.queryByLabelText("Dismiss announcement")).toBeNull();
+    expect(screen.queryByRole("link", { name: /facebook/i })).toBeNull();
+    expect(screen.queryByText(/drop 04/i)).toBeNull();
+  });
+
+  it("keeps exactly one h1 and one results live region", async () => {
+    const { container } = await renderPage({ skip: "20" });
+
+    expect(container.querySelectorAll("h1")).toHaveLength(1);
+    const resultsRegions = Array.from(
+      container.querySelectorAll("[aria-live]"),
+    ).filter((node) => /Showing/i.test(node.textContent ?? ""));
+    expect(resultsRegions).toHaveLength(1);
+    expect(resultsRegion().textContent).toMatch(/21–22 of 42/);
+  });
+
+  it("passes the list view into the header nav (R5)", async () => {
+    await renderPage({ view: "list" });
+
+    const primary = screen.getByRole("navigation", { name: "Primary" });
+    const shop = within(primary).getByRole("link", { name: "Shop" });
+    expect(shop.getAttribute("href")).toBe("/products?view=list");
+    expect(shop.getAttribute("aria-current")).toBe("page");
+    expect(
+      within(primary).getByRole("link", { name: "Newest" }).getAttribute("href"),
+    ).toBe("/products?view=list&sort=newest&skip=0");
+  });
 });
 
 describe("cursor pagination flag off (default)", () => {
@@ -280,6 +330,13 @@ describe("featured row", () => {
     expect(mocks.getFeatureProducts).toHaveBeenCalledWith(8);
   });
 
+  it("stays visible in list mode: view is not a filter", async () => {
+    await renderPage({ view: "list" });
+
+    expect(rowHeading()).not.toBeNull();
+    expect(mocks.getFeatureProducts).toHaveBeenCalledWith(8);
+  });
+
   it("renders nothing when the catalog has no rated products", async () => {
     mocks.getFeatureProducts.mockResolvedValue([]);
 
@@ -289,14 +346,16 @@ describe("featured row", () => {
   });
 });
 
-describe("gallery spans", () => {
-  it("centres a single object at 8 columns", async () => {
+describe("gallery spans (spec breakpoints)", () => {
+  it("centres a single object at 8 columns from 981px and is two-up at 681px", async () => {
     setListing(["solo"]);
 
     await renderPage();
 
-    expect(cardItem("solo").className).toContain("lg:col-span-8");
-    expect(cardItem("solo").className).toContain("lg:col-start-3");
+    expect(cardItem("solo").className).toContain("col-span-12");
+    expect(cardItem("solo").className).toContain("min-[681px]:col-span-6");
+    expect(cardItem("solo").className).toContain("min-[981px]:col-span-8");
+    expect(cardItem("solo").className).toContain("min-[981px]:col-start-3");
   });
 
   it("splits two objects 6+6", async () => {
@@ -304,17 +363,20 @@ describe("gallery spans", () => {
 
     await renderPage();
 
-    expect(cardItem("p1").className).toContain("lg:col-span-6");
-    expect(cardItem("p2").className).toContain("lg:col-span-6");
+    for (const slug of ["p1", "p2"]) {
+      expect(cardItem(slug).className).toContain("min-[681px]:col-span-6");
+      expect(cardItem(slug).className).toContain("min-[981px]:col-span-6");
+    }
   });
 
-  it("splits three objects 4+4+4", async () => {
+  it("splits three objects 6+6 at 681 and 4+4+4 at 981", async () => {
     setListing(["p1", "p2", "p3"]);
 
     await renderPage();
 
     for (const slug of ["p1", "p2", "p3"]) {
-      expect(cardItem(slug).className).toContain("lg:col-span-4");
+      expect(cardItem(slug).className).toContain("min-[681px]:col-span-6");
+      expect(cardItem(slug).className).toContain("min-[981px]:col-span-4");
     }
   });
 
@@ -324,7 +386,8 @@ describe("gallery spans", () => {
     await renderPage();
 
     for (const slug of ["p1", "p2", "p3", "p4"]) {
-      expect(cardItem(slug).className).toContain("lg:col-span-6");
+      expect(cardItem(slug).className).toContain("min-[681px]:col-span-6");
+      expect(cardItem(slug).className).toContain("min-[981px]:col-span-6");
     }
   });
 
@@ -333,10 +396,12 @@ describe("gallery spans", () => {
 
     await renderPage();
 
-    expect(cardItem("p1").className).toContain("lg:col-span-7");
-    expect(cardItem("p2").className).toContain("lg:col-span-5");
-    expect(cardItem("p3").className).toContain("lg:col-span-4");
-    expect(cardItem("p6").className).toContain("lg:col-span-4");
+    expect(cardItem("p1").className).toContain("min-[681px]:col-span-12");
+    expect(cardItem("p1").className).toContain("min-[981px]:col-span-7");
+    expect(cardItem("p2").className).toContain("min-[681px]:col-span-6");
+    expect(cardItem("p2").className).toContain("min-[981px]:col-span-5");
+    expect(cardItem("p3").className).toContain("min-[981px]:col-span-4");
+    expect(cardItem("p6").className).toContain("min-[981px]:col-span-4");
   });
 
   it("gives every card 4 columns in a sorted view, whatever the count", async () => {
@@ -345,8 +410,9 @@ describe("gallery spans", () => {
     await renderPage({ sort: "newest" });
 
     for (const slug of ["p1", "p2", "p3"]) {
-      expect(cardItem(slug).className).toContain("lg:col-span-4");
-      expect(cardItem(slug).className).not.toContain("lg:col-span-7");
+      expect(cardItem(slug).className).toContain("min-[681px]:col-span-6");
+      expect(cardItem(slug).className).toContain("min-[981px]:col-span-4");
+      expect(cardItem(slug).className).not.toContain("min-[981px]:col-span-7");
     }
   });
 });
@@ -363,11 +429,11 @@ describe("field note", () => {
     expect(note).toBeDefined();
     // Seven cards plus the note: the note lands after cards 1-6.
     expect(items.indexOf(note as HTMLElement)).toBe(6);
-    expect(note?.className).toContain("md:col-span-6");
-    expect(note?.className).toContain("lg:col-span-8");
+    expect(note?.className).toContain("min-[681px]:col-span-6");
+    expect(note?.className).toContain("min-[981px]:col-span-8");
   });
 
-  it("renders last with the short-page span when a browse has fewer than six objects", async () => {
+  it("renders last with a full-width span for an odd short browse (n=3)", async () => {
     setListing(["p1", "p2", "p3"]);
 
     await renderPage();
@@ -377,11 +443,12 @@ describe("field note", () => {
 
     expect(note).toBeDefined();
     expect(items.indexOf(note as HTMLElement)).toBe(items.length - 1);
-    expect(note?.className).toContain("md:col-span-12");
-    expect(note?.className).toContain("lg:col-span-12");
+    expect(note?.className).toContain("col-span-12");
+    expect(note?.className).toContain("min-[681px]:col-span-12");
+    expect(note?.className).toContain("min-[981px]:col-span-12");
   });
 
-  it("uses a half-width md span for an even short browse (n=2)", async () => {
+  it("uses a half-width 681 span for an even short browse (n=2)", async () => {
     setListing(["p1", "p2"]);
 
     await renderPage();
@@ -389,8 +456,20 @@ describe("field note", () => {
     const note = fieldNoteItem("p1");
 
     expect(note).toBeDefined();
-    expect(note?.className).toContain("md:col-span-6");
-    expect(note?.className).toContain("lg:col-span-12");
+    expect(note?.className).toContain("min-[681px]:col-span-6");
+    expect(note?.className).toContain("min-[981px]:col-span-12");
+  });
+
+  it("uses the half-width 681 span for n=4 too", async () => {
+    setListing(["p1", "p2", "p3", "p4"]);
+
+    await renderPage();
+
+    const note = fieldNoteItem("p1");
+
+    expect(note).toBeDefined();
+    expect(note?.className).toContain("min-[681px]:col-span-6");
+    expect(note?.className).toContain("min-[981px]:col-span-12");
   });
 
   it("is hidden for a category filter without a sort", async () => {
@@ -419,8 +498,7 @@ describe("field note", () => {
 
     expect(note).toBeDefined();
     expect(items.indexOf(note as HTMLElement)).toBe(items.length - 1);
-    expect(note?.className).toContain("md:col-span-12");
-    expect(note?.className).toContain("lg:col-span-12");
+    expect(note?.className).toContain("col-span-12");
   });
 
   it("keeps the full-width final band for a filtered view with a sort", async () => {
@@ -433,7 +511,108 @@ describe("field note", () => {
 
     expect(note).toBeDefined();
     expect(items.indexOf(note as HTMLElement)).toBe(items.length - 1);
-    expect(note?.className).toContain("lg:col-span-12");
+    expect(note?.className).toContain("col-span-12");
+  });
+
+  it("treats ?sort=relevance as browse for the note", async () => {
+    setListing(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]);
+
+    await renderPage({ sort: "relevance" });
+
+    const items = within(galleryList("p1")).getAllByRole("listitem");
+    const note = fieldNoteItem("p1");
+
+    expect(note).toBeDefined();
+    expect(items.indexOf(note as HTMLElement)).toBe(6);
+  });
+});
+
+describe("view mode", () => {
+  const toggle = (name: "Grid" | "List") =>
+    screen.getByRole("link", { name: new RegExp(`^${name}$`, "i") });
+
+  it("mounts the view toggle with aria-pressed on grid", async () => {
+    await renderPage();
+
+    expect(toggle("Grid").getAttribute("aria-pressed")).toBe("true");
+    expect(toggle("List").getAttribute("aria-pressed")).toBe("false");
+    expect(toggle("List").getAttribute("href")).toBe("/products?view=list&skip=0");
+  });
+
+  it("renders uniform full-width rows and the note band last in list mode", async () => {
+    setListing(["p1", "p2"]);
+
+    await renderPage({ view: "list" });
+
+    expect(toggle("List").getAttribute("aria-pressed")).toBe("true");
+    expect(toggle("Grid").getAttribute("aria-pressed")).toBe("false");
+
+    for (const slug of ["p1", "p2"]) {
+      expect(cardItem(slug).className).toContain("col-span-12");
+      expect(cardItem(slug).className).not.toContain("min-[681px]:col-span-6");
+      expect(cardItem(slug).className).not.toContain("min-[981px]:col-span-");
+      // No hero/feature scale in the index view.
+      expect(screen.getByTestId(`card-${slug}`).getAttribute("data-emphasis")).toBeNull();
+    }
+
+    const items = within(galleryList("p1")).getAllByRole("listitem");
+    const note = fieldNoteItem("p1");
+    expect(note).toBeDefined();
+    expect(items.indexOf(note as HTMLElement)).toBe(items.length - 1);
+    expect(note?.className).toContain("col-span-12");
+  });
+
+  it("still hides the note for a filtered list without a sort (R4)", async () => {
+    setListing(["p1", "p2"]);
+
+    await renderPage({ view: "list", category: "office" });
+
+    expect(fieldNoteItem("p1")).toBeUndefined();
+  });
+
+  it("falls back to grid for an unknown view value", async () => {
+    setListing(["p1", "p2", "p3", "p4", "p5", "p6"]);
+
+    await renderPage({ view: "index" });
+
+    expect(toggle("Grid").getAttribute("aria-pressed")).toBe("true");
+    expect(toggle("List").getAttribute("aria-pressed")).toBe("false");
+    expect(cardItem("p1").className).toContain("min-[981px]:col-span-7");
+  });
+
+  it("preserves category, q and sort in both toggle links", async () => {
+    await renderPage({
+      view: "list",
+      category: "office",
+      q: "desk",
+      sort: "rating",
+    });
+
+    expect(toggle("Grid").getAttribute("href")).toBe(
+      "/products?category=office&q=desk&sort=rating&skip=0",
+    );
+    expect(toggle("List").getAttribute("href")).toBe(
+      "/products?category=office&q=desk&sort=rating&view=list&skip=0",
+    );
+  });
+});
+
+describe("sticky filter bar", () => {
+  it("offsets from the atelier header token, never the old nav token", async () => {
+    const { container } = await renderPage();
+
+    const sort = screen.getByRole("navigation", { name: "Sort products" });
+    const bar = sort.closest(".sticky");
+    expect(bar).not.toBeNull();
+    expect(bar?.className).toContain("top-[var(--atelier-head-h)]");
+    expect(bar?.className).not.toContain("var(--nav-h)");
+
+    const catalogue = container.querySelector("#catalogue");
+    expect(catalogue).not.toBeNull();
+    expect(catalogue?.className).toContain(
+      "scroll-mt-[calc(var(--atelier-head-h)+7rem)]",
+    );
+    expect(catalogue?.className).not.toContain("var(--nav-h)");
   });
 });
 
@@ -468,6 +647,34 @@ describe("empty state", () => {
       screen.getByRole("link", { name: "View all products" }).getAttribute("href"),
     ).toBe("/products");
   });
+
+  it("keeps the list view on the reset link (R5)", async () => {
+    mocks.getProducts.mockResolvedValue({
+      products: [],
+      total: 0,
+      skip: 0,
+      take: 20,
+    });
+
+    await renderPage({ view: "list", category: "office" });
+
+    expect(
+      screen.getByRole("link", { name: "View all products" }).getAttribute("href"),
+    ).toBe("/products?view=list");
+  });
+
+  it("uses search copy with the real query", async () => {
+    mocks.getProducts.mockResolvedValue({
+      products: [],
+      total: 0,
+      skip: 0,
+      take: 20,
+    });
+
+    await renderPage({ q: "clay" });
+
+    expect(screen.getByText("No products found for “clay”.")).toBeDefined();
+  });
 });
 
 describe("sort control", () => {
@@ -489,6 +696,21 @@ describe("sort control", () => {
       "/products?category=office&q=desk&sort=price-asc&skip=0",
     );
     expect(href).not.toContain("cursor");
+  });
+
+  it("keeps view=list on sort links", async () => {
+    await renderPage({
+      view: "list",
+      category: "office",
+      q: "desk",
+      sort: "rating",
+    });
+
+    expect(
+      screen
+        .getByRole("link", { name: "Price: low to high" })
+        .getAttribute("href"),
+    ).toBe("/products?category=office&q=desk&sort=price-asc&view=list&skip=0");
   });
 
   it("marks the active sort and defaults to Featured", async () => {
@@ -519,8 +741,8 @@ describe("sort control", () => {
     await renderPage({ sort: "relevance" });
 
     // Browse layout: hero 7 / feature 5 and the note after the sixth object.
-    expect(cardItem("p1").className).toContain("lg:col-span-7");
-    expect(cardItem("p2").className).toContain("lg:col-span-5");
+    expect(cardItem("p1").className).toContain("min-[981px]:col-span-7");
+    expect(cardItem("p2").className).toContain("min-[981px]:col-span-5");
     const items = within(galleryList("p1")).getAllByRole("listitem");
     const note = fieldNoteItem("p1");
     expect(note).toBeDefined();
@@ -538,5 +760,51 @@ describe("sort control", () => {
     });
     // The Featured link is the canonical default URL.
     expect(hrefFor(/^featured$/i)).toBe("/products?skip=0");
+  });
+});
+
+describe("pager view preservation", () => {
+  it("keeps view=list on Next and never emits a cursor without the flag", async () => {
+    await renderPage({
+      view: "list",
+      category: "office",
+      q: "desk",
+      sort: "price-asc",
+    });
+
+    const next = hrefFor(/^next$/i);
+    expect(next).toBe(
+      "/products?category=office&q=desk&sort=price-asc&view=list&skip=20",
+    );
+    expect(next).not.toContain("cursor");
+  });
+
+  it("keeps view=list on Previous", async () => {
+    await renderPage({ view: "list", category: "office", skip: "40" });
+
+    expect(hrefFor(/^previous$/i)).toBe(
+      "/products?category=office&view=list&skip=20",
+    );
+  });
+});
+
+describe("error fallback", () => {
+  it("keeps the page chrome and one h1 when the listing fails", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.getProducts.mockRejectedValue(new Error("db down"));
+
+    const { container } = await renderPage();
+
+    expect(screen.getByLabelText("Announcement")).toBeDefined();
+    expect(screen.getByRole("navigation", { name: "Footer" })).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: /something went wrong/i }),
+    ).toBeDefined();
+    expect(container.querySelectorAll("h1")).toHaveLength(1);
+    expect(
+      screen.getByRole("link", { name: /try again/i }).getAttribute("href"),
+    ).toBe("/products");
+
+    consoleError.mockRestore();
   });
 });
