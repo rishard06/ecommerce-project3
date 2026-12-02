@@ -67,7 +67,9 @@ export function AtelierHeader({ currentView }: AtelierHeaderProps) {
           </ul>
         </nav>
 
-        <div className="min-w-0 flex-[1_1_9rem] max-w-md">
+        {/* Mirrors the shell NavBar: the input bar is desktop-only; phones
+            reach search through the always-mounted /search link instead. */}
+        <div className="hidden min-w-0 max-w-md flex-[1_1_9rem] md:block">
           <Search />
         </div>
 

@@ -169,6 +169,28 @@ describe("AtelierHeader", () => {
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 
+  it("shows the input bar only at md and keeps /search reachable on phones", () => {
+    render(<AtelierHeader />);
+
+    // The wrapper (not the form semantics) carries the breakpoint: hidden
+    // below md so the primary nav keeps its width, block from md up.
+    const wrapper = screen.getByRole("search").parentElement;
+    expect(wrapper?.className).toContain("hidden");
+    expect(wrapper?.className).toContain("md:block");
+
+    // The input itself is not hidden — md:block reveals the mounted form.
+    expect(
+      within(screen.getByRole("search")).getByRole("searchbox", {
+        name: "Search products",
+      }).className,
+    ).not.toContain("hidden");
+
+    // Phones keep a search path through the always-mounted icon link.
+    expect(
+      screen.getByRole("link", { name: "Search the catalogue" }),
+    ).toHaveAttribute("href", "/search");
+  });
+
   it("renders no demo-only nav items or copy", () => {
     render(<AtelierHeader />);
 
