@@ -61,4 +61,52 @@ describe("SortControl", () => {
       expect(link.className).toContain("min-h-11");
     }
   });
+
+  it("restyles options to the mockup select pill, lime only on the active option", () => {
+    render(<SortControl currentSort="newest" />);
+
+    const idle = screen.getByRole("link", { name: "Featured" });
+    expect(idle.className).toContain("rounded-full");
+    expect(idle.className).toContain("bg-panel");
+    expect(idle.className).not.toContain("bg-action");
+
+    const active = screen.getByRole("link", { name: "Newest" });
+    expect(active.className).toContain("bg-action");
+    expect(active.className).toContain("text-action-foreground");
+  });
+
+  it("keeps the identical hrefs and active state with the restyle", () => {
+    render(<SortControl currentCategory="ceramics" currentQuery="bowl" currentSort="rating" />);
+
+    expect(screen.getByRole("link", { name: "Featured" }).getAttribute("href")).toBe(
+      "/products?category=ceramics&q=bowl&skip=0",
+    );
+    expect(screen.getByRole("link", { name: "Newest" }).getAttribute("href")).toBe(
+      "/products?category=ceramics&q=bowl&sort=newest&skip=0",
+    );
+    expect(screen.getByRole("link", { name: "Top rated" }).getAttribute("aria-current")).toBe(
+      "true",
+    );
+  });
+
+  it("preserves view=list on every option and resets skip", () => {
+    render(
+      <SortControl currentCategory="ceramics" currentQuery="bowl" currentView="list" />,
+    );
+
+    expect(screen.getByRole("link", { name: "Featured" }).getAttribute("href")).toBe(
+      "/products?category=ceramics&q=bowl&view=list&skip=0",
+    );
+    expect(screen.getByRole("link", { name: "Price: low to high" }).getAttribute("href")).toBe(
+      "/products?category=ceramics&q=bowl&sort=price-asc&view=list&skip=0",
+    );
+  });
+
+  it("omits view for the grid default", () => {
+    render(<SortControl currentView="grid" />);
+
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toContain("view");
+    }
+  });
 });
