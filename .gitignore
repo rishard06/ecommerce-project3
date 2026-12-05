@@ -46,6 +46,7 @@ next-env.d.ts
 gha-creds-*.json
 # agent scaffolding (local only)
 .superpowers/
+.archify-packs/
 
 # local git worktrees (merge/plan isolation, never commit contents)
 /.worktrees/
