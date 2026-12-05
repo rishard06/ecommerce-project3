@@ -1,6 +1,7 @@
 # Ecommerce-project3 — Next.js 15 + React 19 + TS strict
 
 - Alias `@/*`. Server Components by default; `"use client"` only for hooks, handlers, browser APIs.
+- Design: `docs/design-system.md` is binding (Direction C dark + lime canonical). Tokens only from `app/globals.css`. Pre-ship: run checklist §10.
 - Tailwind v4 `@theme` tokens (`bg-background`, `text-foreground`). Never hardcode colors. Lucide icons, no emoji icons.
 - Validate with Zod. `npm test` / `npm run typecheck`. Vitest globals + `vitest.setup.ts`; per-file jsdom pragma.
 - DB: `npx prisma generate | migrate dev | studio`. Never commit `.env`.
