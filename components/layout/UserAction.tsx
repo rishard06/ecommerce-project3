@@ -30,7 +30,7 @@ export default function UserAction() {
           variant="ghost"
           size="icon"
           className={cn(
-            "rounded-full border border-line text-gray-secondary hover:bg-panel-2",
+            "rounded-full border border-line text-gray-secondary hover:border-action hover:bg-action hover:text-action-foreground",
             session?.user?.image ? "overflow-hidden p-0" : "bg-surface-light",
           )}
           aria-label={session?.user ? "Account menu" : "Sign in"}
