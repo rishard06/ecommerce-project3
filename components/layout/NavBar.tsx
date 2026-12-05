@@ -75,7 +75,7 @@ export default function NavBar() {
             asChild
             variant="ghost"
             size="icon"
-            className="rounded-full border border-line text-gray-secondary hover:bg-panel-2"
+            className="rounded-full border border-line text-gray-secondary hover:border-action hover:bg-action hover:text-action-foreground"
           >
             <Link
               href="/favorites"

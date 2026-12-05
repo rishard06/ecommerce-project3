@@ -67,7 +67,7 @@ describe("AtelierAnnouncement", () => {
 });
 
 describe("AtelierHeader", () => {
-  it("renders the wordmark and the real tool hrefs", () => {
+  it("renders the wordmark, the long search and the real tool hrefs", () => {
     render(<AtelierHeader />);
 
     expect(screen.getByRole("link", { name: "tended. home" })).toHaveAttribute(
@@ -75,8 +75,11 @@ describe("AtelierHeader", () => {
       "/",
     );
     expect(
-      screen.getByRole("link", { name: "Search the catalogue" }),
-    ).toHaveAttribute("href", "/search");
+      screen.getByRole("search", { name: "Product search" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("searchbox", { name: "Search products" }),
+    ).toHaveAttribute("placeholder", "Search products…");
     expect(screen.getByRole("link", { name: /favorites/i })).toHaveAttribute(
       "href",
       "/favorites",
@@ -108,15 +111,13 @@ describe("AtelierHeader", () => {
     expect(row?.className).toContain("flex-nowrap");
     expect(row?.className).not.toContain("flex-wrap");
 
-    // Below md the brand and four 44px tools outgrow the row, so it scrolls
-    // horizontally with the scrollbar hidden: both keep account reachable at 320.
+    // Below md the search hides (shell parity) and the brand and three 44px
+    // tools outgrow the row, so it scrolls horizontally with the scrollbar
+    // hidden: both keep account reachable at 320.
     expect(row?.className).toContain("max-md:overflow-x-auto");
     expect(row?.className).toContain("max-md:no-scrollbar");
 
     // 44px targets on every control.
-    expect(
-      screen.getByRole("link", { name: "Search the catalogue" }).className,
-    ).toContain("size-11");
     expect(screen.getByRole("button", { name: "Sign in" }).className).toContain(
       "size-11",
     );
@@ -152,28 +153,38 @@ describe("AtelierHeader", () => {
     ).toBeInTheDocument();
   });
 
-  it("uses a compact search icon link instead of the input form", () => {
+  it("renders the long search input instead of the icon link", () => {
     render(<AtelierHeader />);
 
-    expect(screen.queryByRole("search")).toBeNull();
-    expect(screen.queryByRole("searchbox")).toBeNull();
-
-    const search = screen.getByRole("link", { name: "Search the catalogue" });
-    expect(search).toHaveAttribute("href", "/search");
-    expect(search.className).toContain("size-11");
+    expect(
+      screen.queryByRole("link", { name: "Search the catalogue" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("search", { name: "Product search" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("searchbox", { name: "Search products" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 
-  it("styles favorites and cart as shell outline ghost controls", () => {
+  it("styles favorites, cart and account with the shell lime hover", () => {
     render(<AtelierHeader />);
 
     for (const name of [/favorites/i, /cart/i]) {
       const control = screen.getByRole("link", { name });
       expect(control.className).toContain("rounded-full");
       expect(control.className).toContain("border-line");
-      expect(control.className).toContain("hover:bg-panel-2");
-      expect(control.className).not.toContain("bg-action");
+      expect(control.className).toContain("hover:bg-action");
+      expect(control.className).toContain("hover:text-action-foreground");
+      expect(control.className).not.toContain("hover:bg-panel-2");
+      // Idle state stays ghost: no base bg-action fill, only the hover one.
+      expect(control.className).not.toMatch(/(^| )bg-action( |$)/);
     }
+
+    const account = screen.getByRole("button", { name: "Sign in" });
+    expect(account.className).toContain("hover:bg-action");
+    expect(account.className).toContain("hover:text-action-foreground");
   });
 
   it("renders no demo-only nav items or copy", () => {

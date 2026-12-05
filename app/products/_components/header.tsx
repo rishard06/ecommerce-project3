@@ -1,18 +1,20 @@
 import React from "react";
 import Link from "next/link";
-import { SearchIcon } from "lucide-react";
 
+import Search from "@/components/layout/Search";
 import UserAction from "@/components/layout/UserAction";
 
 import { BagLink, FavoritesLink } from "./header-counts";
 
 /**
  * Atelier header, aligned with the shell navbar: the Geist wordmark on the
- * left and one outline ghost tool cluster on the right (search, favorites,
- * cart, account). Fixed height and no-wrap at every width (R1); below md the
- * row scrolls horizontally when the brand and four 44px tools outgrow it, so
- * nothing wraps and the page itself never scrolls sideways. The sticky filter
- * bar's `--atelier-head-h` offset stays exact.
+ * left, the long catalogue search in the middle, and one outline ghost tool
+ * cluster on the right (favorites, cart, account). Fixed height and no-wrap
+ * at every width (R1); below md the search hides (shell parity — the shell
+ * navbar hides it there too) and the row scrolls horizontally when the brand
+ * and three 44px tools outgrow it, so nothing wraps and the page itself never
+ * scrolls sideways. The sticky filter bar's `--atelier-head-h` offset stays
+ * exact.
  */
 export function AtelierHeader() {
   return (
@@ -26,14 +28,11 @@ export function AtelierHeader() {
           tended<span className="text-accent-text">.</span>
         </Link>
 
+
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <Link
-            href="/search"
-            aria-label="Search the catalogue"
-            className="inline-grid size-11 shrink-0 place-items-center rounded-full border border-line text-gray-secondary transition-colors hover:bg-panel-2"
-          >
-            <SearchIcon className="size-5" aria-hidden="true" />
-          </Link>
+          <div className="hidden min-w-0 flex-1 md:block">
+            <Search />
+          </div>
           <FavoritesLink />
           <BagLink />
           <UserAction />
