@@ -22,7 +22,6 @@
 
 ## Current work
 
-- Branch `phase/1-security-price-validation`: price validation done, cart + checkout in progress, auth wired.
 - Source of truth is `git status` / `git log`, not this file.
 
 ## Skill precedence (one per task, never both sides)
@@ -32,6 +31,20 @@
 - Plan: `to-spec` → `to-tickets` | Review: `code-review` | Docs: `writing-for-agents`
 - `tdd` needs pre-agreed seams from `to-spec`; subagent never invents one.
 - Full background + table stays in `CLAUDE.md` §Skill Precedence — read it when running a paired workflow.
+
+## Approved helpers (on demand; never stack with the row above)
+
+- Locate code: `caveman-explore` | Minimal-diff mode: `ponytail` (`lite`/`full`/`ultra`)
+- Quick review: `ponytail-review` — or `code-review` (thorough), never both on one diff.
+- No spend tracking in this repo: leave the Caveman Cloud billing skills (`setup/learn/manage/optimize/stats/evidence-review/discover`) unloaded.
+
+## Parallel agents (disjoint files, or run sequential)
+
+- Planner first, alone: freezes file ownership + interfaces per task. No agent touches another's files.
+- Model routing for subagent dispatches: `.agents/sdd-model-routing.md` (haiku reviewers, implementers by task tier).
+- One writer per file set: builder writes source; tester verifies the same branch and writes only `*.test.*`/reports.
+- Starve each dispatch: goal + brief path + interfaces + constraints. Reports go to files; return only status, commits, one-line test summary.
+- Merges serial: rebase onto fresh `main`, suite green, merge one at a time. Scratch stays in `.superpowers/sdd/<plan>/`, `.archify-packs/` (git-ignored).
 
 ## Workflow tiers (route by risk, not size; checklists in `docs/workflow-tiers.md`)
 
