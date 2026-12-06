@@ -30,7 +30,7 @@ export function AtelierHeader() {
 
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <div className="hidden min-w-0 flex-1 md:block">
+          <div className="hidden w-full max-w-md min-w-0 flex-1 md:block">
             <Search />
           </div>
           <FavoritesLink />

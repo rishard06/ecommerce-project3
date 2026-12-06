@@ -218,7 +218,7 @@ export default async function ProductsPage({
               <div className="mt-6 grid items-end gap-6 md:grid-cols-12">
                 <h1
                   id="products-masthead-title"
-                  className="reveal font-display text-[clamp(2.75rem,9vw,7.5rem)] leading-[0.88] font-semibold tracking-[-0.04em] text-balance md:col-span-12 lg:col-span-9"
+                  className="reveal font-sans text-[clamp(2.75rem,9vw,7.5rem)] leading-[0.88] font-semibold tracking-[-0.04em] text-balance md:col-span-12 lg:col-span-9"
                   style={{ "--i": 0 } as React.CSSProperties}
                 >
                   <span className="block uppercase">Objects of</span>

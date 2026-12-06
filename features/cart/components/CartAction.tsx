@@ -48,7 +48,7 @@ export default function CartAction() {
         asChild
         variant="ghost"
         size="icon"
-        className="rounded-full border border-line text-gray-secondary hover:border-action hover:bg-action hover:text-action-foreground"
+        className="rounded-full border border-line text-gray-secondary hover:border-action hover:bg-action hover:text-action-foreground aria-expanded:border-action aria-expanded:bg-action aria-expanded:text-action-foreground"
       >
         <Link
           href="/cart"
