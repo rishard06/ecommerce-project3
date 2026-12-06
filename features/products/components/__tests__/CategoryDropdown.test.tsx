@@ -107,4 +107,16 @@ describe("CategoryDropdown", () => {
       screen.getByRole("menuitem", { name: "Textiles" }).getAttribute("href"),
     ).toBe("/products?category=textiles&skip=0&view=list");
   });
+
+  it("stays non-modal so the sticky header keeps working while open", () => {
+    render(<CategoryDropdown categories={categories} />);
+
+    openMenu();
+
+    // Radix modal menus scroll-lock the body (overflow hidden + no pointer
+    // events), which breaks position: sticky and shifts the whole page.
+    // The catalogue picker must never do that to the atelier chrome.
+    expect(document.body.style.pointerEvents).not.toBe("none");
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
 });

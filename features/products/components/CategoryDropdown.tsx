@@ -48,11 +48,11 @@ export function CategoryDropdown({
   );
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="press inline-flex min-h-11 min-w-11 max-w-full items-center gap-2 rounded-full border border-line bg-panel px-3 text-[0.625rem] font-semibold tracking-[0.08em] whitespace-nowrap text-ink-2 uppercase transition-colors duration-200 hover:border-line-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none aria-expanded:border-line-strong aria-expanded:text-foreground min-[681px]:px-4"
+          className="press inline-flex min-h-11 min-w-11 max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-panel px-3 text-[0.625rem] font-semibold tracking-[0.08em] whitespace-nowrap text-ink-2 uppercase transition-colors duration-200 hover:border-line-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none aria-expanded:border-line-strong aria-expanded:text-foreground min-[681px]:px-4"
         >
           <span className="min-w-0 truncate">
             {activeCategory?.name ||
