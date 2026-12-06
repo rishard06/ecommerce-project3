@@ -50,3 +50,6 @@ gha-creds-*.json
 
 # local git worktrees (merge/plan isolation, never commit contents)
 /.worktrees/
+
+# local ticket scratch (never commit, never let Tailwind scan it)
+/.scratch/

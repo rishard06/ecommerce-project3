@@ -10,7 +10,7 @@ import {
   isSearchSort,
   supportsCursorPaging,
 } from "@/features/products/search";
-import { CategorySidebar } from "@/features/products/components/CategorySidebar";
+import { CategoryDropdown } from "@/features/products/components/CategoryDropdown";
 import FeaturedProductsRow from "@/features/products/components/FeaturedProductsRow";
 import { SortControl } from "@/features/products/components/SortControl";
 import { ViewToggle } from "@/features/products/components/view-toggle";
@@ -276,37 +276,45 @@ export default async function ProductsPage({
           <Ticker items={TICKER_ITEMS} />
           <p className="sr-only">Small batch. Repairable. Carbon-neutral.</p>
 
-          {/* Zone 3 — sticky filter bar: real category links, the live result
+          {/* Zone 3 — sticky filter bar: the catalogue picker, the live result
               count, server sort and the grid/list switch. The atelier header
-              is fixed-height and sticky at top 0, so the offset is the new
-              token, never the old NavBar's `--nav-h`. */}
-          <div className="sticky top-[var(--atelier-head-h)] z-30 border-y border-line bg-background/90 backdrop-blur-md">
-            <div className="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-2 min-[1181px]:flex-nowrap">
+              is fixed-height and sticky at top 0, so the bar pins to the
+              shared `--atelier-head-h` spacing token (`top-atelier-head`),
+              never the old NavBar's `--nav-h`. Above 1181px the controls share
+              one 44px row; below it the sort strip owns a second row, so the
+              bar height is exactly `--atelier-filter-h` at every breakpoint
+              and `#catalogue` can clear it without a fudge factor. */}
+          <div className="sticky top-atelier-head z-30 border-y border-line bg-background/90 backdrop-blur-md">
+            <div className="shell grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-2 min-[1181px]:flex min-[1181px]:flex-nowrap">
               <div
                 role="search"
                 aria-label="Filter objects by category"
-                className="order-2 w-full min-w-0 flex-1 [&>nav]:mt-0 [&>nav]:mb-0 min-[1181px]:order-1 min-[1181px]:w-auto"
+                className="col-start-1 row-start-1 min-w-0 min-[1181px]:shrink-0"
               >
-                <CategorySidebar
+                <CategoryDropdown
                   categories={categories}
                   currentCategory={currentCategory}
                   currentView={listView ? "list" : undefined}
                 />
               </div>
-              <div className="order-1 flex w-full min-w-0 flex-wrap items-center justify-end gap-2 min-[1181px]:order-2 min-[1181px]:w-auto min-[1181px]:flex-nowrap">
-                <p
-                  className="text-[0.625rem] tracking-[0.12em] whitespace-nowrap text-gray-tertiary uppercase tabular-nums"
-                  aria-live="polite"
-                >
+              <p
+                className="sr-only text-[0.625rem] tracking-[0.12em] text-gray-tertiary uppercase tabular-nums min-[1181px]:not-sr-only min-[1181px]:shrink-0"
+                aria-live="polite"
+              >
+                <span className="whitespace-nowrap">
                   Showing {Math.min(skip + 1, total)}–
                   {Math.min(skip + products.length, total)} of {total}
-                </p>
+                </span>
+              </p>
+              <div className="col-span-2 row-start-2 min-w-0 min-[1181px]:col-span-1 min-[1181px]:row-auto min-[1181px]:flex-1">
                 <SortControl
                   currentCategory={currentCategory}
                   currentQuery={q}
                   currentSort={sort ?? "relevance"}
                   currentView={view}
                 />
+              </div>
+              <div className="col-start-2 row-start-1 justify-self-end min-[1181px]:col-auto min-[1181px]:justify-self-auto">
                 <ViewToggle
                   view={view}
                   baseParams={{
@@ -324,7 +332,7 @@ export default async function ProductsPage({
             id="catalogue"
             aria-labelledby="products-edit-title"
             tabIndex={-1}
-            className="shell mt-8 scroll-mt-[calc(var(--atelier-head-h)+7rem)] pb-20 md:mt-10 md:pb-28"
+            className="shell mt-8 scroll-mt-[calc(var(--atelier-head-h)+var(--atelier-filter-h))] pb-20 md:mt-10 md:pb-28 min-[1181px]:scroll-mt-[calc(var(--atelier-head-h)+var(--atelier-filter-h-inline))]"
           >
             <div className="pt-8 md:pt-10">
               <p className="text-[0.6875rem] font-medium tracking-[0.18em] text-gray-tertiary uppercase">
