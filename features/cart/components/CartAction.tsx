@@ -36,7 +36,7 @@ export default function CartAction() {
 
   return (
     <div
-      className="relative"
+      className="relative shrink-0"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setIsCartOpen(true);
       }}
@@ -47,8 +47,7 @@ export default function CartAction() {
       <Button
         asChild
         variant="ghost"
-        size="icon"
-        className="rounded-full border border-line text-gray-secondary hover:border-action hover:bg-action hover:text-action-foreground"
+        className="rounded-full border border-line text-gray-secondary hover:border-action hover:bg-action hover:text-action-foreground aria-expanded:border-action aria-expanded:bg-action aria-expanded:text-action-foreground min-h-11 min-w-11 gap-2 px-3"
       >
         <Link
           href="/cart"
@@ -59,6 +58,10 @@ export default function CartAction() {
           className="relative"
         >
           <ShoppingBagIcon className="size-5" aria-hidden="true" />
+          {/* Mockup: hide the "Bag" label only at <=420px; icon + count stay. */}
+          <span className="hidden text-[11px] font-semibold tracking-[0.12em] uppercase min-[421px]:inline">
+            Bag
+          </span>
           <CartBadge count={cartCount} />
         </Link>
       </Button>

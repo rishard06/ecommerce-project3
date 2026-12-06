@@ -54,8 +54,8 @@ vi.mock("@/features/products/components/ProductCard", () => ({
   ),
 }));
 
-vi.mock("@/features/products/components/CategorySidebar", () => ({
-  CategorySidebar: ({
+vi.mock("@/features/products/components/CategoryDropdown", () => ({
+  CategoryDropdown: ({
     currentCategory,
     currentView,
   }: {
@@ -63,7 +63,7 @@ vi.mock("@/features/products/components/CategorySidebar", () => ({
     currentView?: "list";
   }) => (
     <aside
-      data-testid="category-sidebar"
+      data-testid="category-dropdown"
       data-category={currentCategory}
       data-view={currentView}
     />
@@ -198,19 +198,19 @@ describe("atelier chrome", () => {
     expect(resultsRegion().textContent).toMatch(/21–22 of 42/);
   });
 
-  it("passes the list view into the category rail (R6)", async () => {
+  it("passes the list view into the catalogue picker (R6)", async () => {
     await renderPage({ view: "list", category: "office" });
 
-    const rail = screen.getByTestId("category-sidebar");
-    expect(rail.getAttribute("data-view")).toBe("list");
-    expect(rail.getAttribute("data-category")).toBe("office");
+    const picker = screen.getByTestId("category-dropdown");
+    expect(picker.getAttribute("data-view")).toBe("list");
+    expect(picker.getAttribute("data-category")).toBe("office");
   });
 
-  it("leaves the category rail view-less in grid mode", async () => {
+  it("leaves the catalogue picker view-less in grid mode", async () => {
     await renderPage();
 
-    const rail = screen.getByTestId("category-sidebar");
-    expect(rail.getAttribute("data-view")).toBeNull();
+    const picker = screen.getByTestId("category-dropdown");
+    expect(picker.getAttribute("data-view")).toBeNull();
   });
 });
 
@@ -633,19 +633,31 @@ describe("view mode", () => {
 });
 
 describe("sticky filter bar", () => {
-  it("offsets from the atelier header token, never the old nav token", async () => {
+  it("pins to the atelier header spacing token, never the old nav token", async () => {
     const { container } = await renderPage();
 
     const sort = screen.getByRole("navigation", { name: "Sort products" });
     const bar = sort.closest(".sticky");
     expect(bar).not.toBeNull();
-    expect(bar?.className).toContain("top-[var(--atelier-head-h)]");
+    expect(bar?.className).toContain("top-atelier-head");
+    expect(bar?.className).not.toContain("top-[var(--atelier-head-h)]");
     expect(bar?.className).not.toContain("var(--nav-h)");
+
+    // The old chip rail is gone; one catalogue picker owns the menu.
+    expect(
+      screen.queryByRole("navigation", { name: "Filter products by category" }),
+    ).toBeNull();
+    expect(screen.getByTestId("category-dropdown")).toBeDefined();
 
     const catalogue = container.querySelector("#catalogue");
     expect(catalogue).not.toBeNull();
+    // Scroll margin = sticky header + the exact filter bar height at that
+    // breakpoint, so the anchored section never lands under the bar.
     expect(catalogue?.className).toContain(
-      "scroll-mt-[calc(var(--atelier-head-h)+7rem)]",
+      "scroll-mt-[calc(var(--atelier-head-h)+var(--atelier-filter-h))]",
+    );
+    expect(catalogue?.className).toContain(
+      "min-[1181px]:scroll-mt-[calc(var(--atelier-head-h)+var(--atelier-filter-h-inline))]",
     );
     expect(catalogue?.className).not.toContain("var(--nav-h)");
   });
