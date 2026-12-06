@@ -4,7 +4,8 @@ import Link from "next/link";
 import Search from "@/components/layout/Search";
 import UserAction from "@/components/layout/UserAction";
 
-import { BagLink, FavoritesLink } from "./header-counts";
+import { FavoritesLink } from "./header-counts";
+import CartAction from "@/features/cart/components/CartAction";
 
 /**
  * Atelier header, aligned with the shell navbar: the Geist wordmark on the
@@ -34,7 +35,7 @@ export function AtelierHeader() {
             <Search />
           </div>
           <FavoritesLink />
-          <BagLink />
+          <CartAction />
           <UserAction />
         </div>
       </div>
