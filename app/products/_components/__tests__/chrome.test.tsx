@@ -285,5 +285,10 @@ describe("atelier header offset token", () => {
     );
     expect(css).toContain("--atelier-head-h: 4rem");
     expect(css).toContain("--spacing-atelier-head: var(--atelier-head-h)");
+
+    // Filter-bar heights are tokens too: the stacked (sort on its own row)
+    // and inline (all controls on one row) cases #catalogue must clear.
+    expect(css).toContain("--atelier-filter-h: 7rem");
+    expect(css).toContain("--atelier-filter-h-inline: 3.75rem");
   });
 });

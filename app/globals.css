@@ -33,6 +33,12 @@
      header. The filter bar's sticky offset and `#catalogue` scroll margin read
      this token, never `--nav-h` (which belongs to the old NavBar). */
   --atelier-head-h: 4.5rem;
+  /* Sticky filter bar: py-2 around 44px controls. Below 1181px the sort strip
+     takes a second row, so the bar is two rows tall; from 1181px all controls
+     share one row. `#catalogue` adds one of these to `--atelier-head-h` so the
+     anchor always clears header + bar. */
+  --atelier-filter-h: 7rem;
+  --atelier-filter-h-inline: 3.75rem;
 
   /* ---- Surfaces -------------------------------------------------------- */
   --panel: #121c18;
